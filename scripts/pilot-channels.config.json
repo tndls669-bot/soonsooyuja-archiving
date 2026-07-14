@@ -1,0 +1,64 @@
+{
+  "_readme": "온실1 시범 4채널(2,3,4,8) 설정. sonoff.ip/deviceId/devicekey는 실기기 설치 후 채울 것 — ip가 '0.0.0.0'이면 자동으로 dry-run(시뮬레이션)으로 동작함. Sonoff 4CH Pro R3 1대(릴레이 4개)가 정/역 채널 2개를 담당하므로, 2채널씩 같은 deviceId를 공유함(2,3번=1호기 / 4,8번=2호기).",
+  "siteId": "greenhouse1",
+  "tickIntervalMinutes": 10,
+  "fullStrokeSeconds": 600,
+  "secondsPerPercent": 6,
+  "nightLockoutStartHour": 0,
+  "nightLockoutEndHour": 6,
+  "referenceTempC": 24,
+  "channels": [
+    {
+      "channelNo": 2,
+      "label": "B-커튼측장",
+      "tempCoeff": 2.0,
+      "solarCoeff": 1.1,
+      "sonoff": {
+        "ip": "0.0.0.0",
+        "deviceId": "REPLACE_ME_UNIT1",
+        "devicekey": "REPLACE_ME_UNIT1_KEY",
+        "forwardOutlet": 0,
+        "reverseOutlet": 1
+      }
+    },
+    {
+      "channelNo": 3,
+      "label": "B-비닐천정동쪽",
+      "tempCoeff": 1.4,
+      "solarCoeff": 0.8,
+      "sonoff": {
+        "ip": "0.0.0.0",
+        "deviceId": "REPLACE_ME_UNIT1",
+        "devicekey": "REPLACE_ME_UNIT1_KEY",
+        "forwardOutlet": 2,
+        "reverseOutlet": 3
+      }
+    },
+    {
+      "channelNo": 4,
+      "label": "B-비닐천정서쪽",
+      "tempCoeff": 1.2,
+      "solarCoeff": 0.75,
+      "sonoff": {
+        "ip": "0.0.0.0",
+        "deviceId": "REPLACE_ME_UNIT2",
+        "devicekey": "REPLACE_ME_UNIT2_KEY",
+        "forwardOutlet": 0,
+        "reverseOutlet": 1
+      }
+    },
+    {
+      "channelNo": 8,
+      "label": "A-비닐천정동쪽",
+      "tempCoeff": 1.7,
+      "solarCoeff": 1.2,
+      "sonoff": {
+        "ip": "0.0.0.0",
+        "deviceId": "REPLACE_ME_UNIT2",
+        "devicekey": "REPLACE_ME_UNIT2_KEY",
+        "forwardOutlet": 2,
+        "reverseOutlet": 3
+      }
+    }
+  ]
+}

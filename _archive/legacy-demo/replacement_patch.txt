@@ -1,0 +1,236 @@
+---TARGET_CASE5---
+        case 5: // Task Category
+          const tasks = TASK_CATEGORIES.map(t => ({ id: t.id, name: t.name }));
+          const tInfo = TASK_CATEGORIES.find(t => t.id === wTaskCategory) || { name: wTaskCategory, icon: "scissors" };
+          extraEl.innerHTML = renderVerticalRoulette(
+            tasks, wTaskCategory, "selectTaskCategory", tInfo.icon, "text-brand-yellow",
+            "\uc624\ub298 \uc9c4\ud589\ud55c \uc791\uc5c5 \uc720\ud615\uc744 \uc120\ud0dd\ud558\uc138\uc694", tInfo.name,
+            "\uc774\uc804/\ub2e4\uc74c \ubc84\ud2bc\uc73c\ub85c \uc120\ud0dd\ud558\uc138\uc694"
+          );
+          
+          if (titleEl) titleEl.textContent = "6\ub2e8\uacc4: \uc791\uc5c5 燁삳똾?믤€⑥쥓??;
+          if (leftText) leftText.textContent = "\uc774\uc804 \uc791\uc5c5";
+          if (centerText) centerText.textContent = "\uc791\uc5c5 \uc120\ud0dd \uc644\ub8cc";
+          if (rightText) rightText.textContent = "\ub2e4\uc74c \uc791\uc5c5";
+          break;
+---REPLACE_CASE5---
+        case 5: // Task Category
+          const tasks = TASK_CATEGORIES.map(t => ({ id: t.id, name: t.name }));
+          const tInfo = TASK_CATEGORIES.find(t => t.id === wTaskCategory) || { name: wTaskCategory, icon: "scissors" };
+          extraEl.innerHTML = renderVerticalRoulette(
+            tasks, wTaskCategory, "selectTaskCategory", tInfo.icon, "text-brand-yellow",
+            "오늘 진행한 작업 유형을 선택하세요", tInfo.name,
+            "이전/다음 버튼으로 선택하세요"
+          );
+          
+          if (titleEl) titleEl.textContent = "6단계: 작업 유형";
+          if (leftText) leftText.textContent = "이전 작업";
+          if (centerText) centerText.textContent = "작업 선택 완료";
+          if (rightText) rightText.textContent = "다음 작업";
+          break;
+---TARGET_CASE6---
+        case 6: // Materials
+          const mats = MATERIALS_OPTIONS.map(m => ({ id: m === '\uc790\uc7ac \uc5c6\uc74c' ? '' : m, name: m }));
+          extraEl.innerHTML = renderVerticalRoulette(
+            mats, wMaterials, "selectMaterials", "package", "text-emerald-400",
+            "\uc0ac\uc6a9\ud55c \uce5c\ud658\uacbd \uc790\uc7ac\ub97c \uc120\ud0dd\ud558\uc138\uc694", wMaterials ? wMaterials : "\uc790\uc7ac \ud22c\uc785 \uc5c6\uc74c",
+            "\uc774\uc804/\ub2e4\uc74c \ubc84\ud2bc\uc73c\ub85c \uc120\ud0dd\ud558\uc138\uc694"
+          );
+          
+          if (titleEl) titleEl.textContent = "7\ub2e8\uacc4: 燁살쓻?싧칰??ъ엯 \uc790\uc7ac";
+          if (leftText) leftText.textContent = "\uc774\uc804 \uc790\uc7ac";
+          if (centerText) centerText.textContent = "\uc790\uc7ac \uc120\ud0dd \uc644\ub8cc";
+          if (rightText) rightText.textContent = "\ub2e4\uc74c \uc790\uc7ac";
+          break;
+---REPLACE_CASE6---
+        case 6: // Materials
+          const mats = MATERIALS_OPTIONS.map(m => ({ id: m === "자재 없음" ? "" : m, name: m }));
+          extraEl.innerHTML = renderVerticalRoulette(
+            mats, wMaterials, "selectMaterials", "package", "text-emerald-400",
+            "사용한 친환경 자재를 선택하세요", wMaterials ? wMaterials : "자재 투입 없음",
+            "이전/다음 버튼으로 선택하세요"
+          );
+          
+          if (titleEl) titleEl.textContent = "7단계: 투입 자재";
+          if (leftText) leftText.textContent = "이전 자재";
+          if (centerText) centerText.textContent = "자재 선택 완료";
+          if (rightText) rightText.textContent = "다음 자재";
+          break;
+---TARGET_CASE10---
+        case 10: // Pest
+          const pests = PEST_DISEASE_TAGS.map(p => ({ id: p.id, name: p.name }));
+          const selectedLabels = wPestTags.map(tagId => {
+            const tagObj = PEST_DISEASE_TAGS.find(p => p.id === tagId);
+            return tagObj ? tagObj.name : tagId;
+          }).join(", ") || "\uac10\uc9c0 \uc5c6\uc74c";
+          
+          extraEl.innerHTML = renderVerticalRoulette(
+            pests, "", "selectPest", "bug", "text-rose-500",
+            "\ubcd1\ud574\ucong \uac10\uc9c0 \uc0c1\ud0dc\ub97c \uc120\ud0dd\ud558\uc138\uc694 (\ub2e4\uc911\uc120\ud0dd)", selectedLabels,
+            "\ud07c\ub9ad \uc2dc \ud0dc\uadf8\uac00 \ucd94\uac00/\uc81c\uac70\ub429\ub2c8\ub2e4", true, wPestTags
+          );
+          
+          if (titleEl) titleEl.textContent = "11\ub2e8\uacc4: \ubcd1\ud574\ucda9 \uac10\uc9c0";
+          if (leftText) leftText.textContent = "\uc774\uc804 \ubcd1\ud574\ucda9";
+          if (centerText) centerText.textContent = "\ud0dc\uadf8 \ud655\uc815/\ubc18\uc804";
+          if (rightText) rightText.textContent = "\uc0ac\uc9c5 \ub4f1\ub85d\uc73c\ub85c";
+          break;
+---REPLACE_CASE10---
+        case 10: // Pest
+          const pests = PEST_DISEASE_TAGS.map(p => ({ id: p.id, name: p.name }));
+          const selectedLabels = wPestTags.map(tagId => {
+            const tagObj = PEST_DISEASE_TAGS.find(p => p.id === tagId);
+            return tagObj ? tagObj.name : tagId;
+          }).join(", ") || "감지 없음";
+          
+          extraEl.innerHTML = renderVerticalRoulette(
+            pests, "", "selectPest", "bug", "text-rose-500",
+            "병해충 감지 상태를 선택하세요 (다중선택)", selectedLabels,
+            "클릭 시 태그가 추가/제거됩니다", true, wPestTags
+          );
+          
+          if (titleEl) titleEl.textContent = "11단계: 병해충 감지";
+          if (leftText) leftText.textContent = "이전 병해충";
+          if (centerText) centerText.textContent = "태그 확정/반전";
+          if (rightText) rightText.textContent = "사진 등록으로";
+          break;
+---TARGET_CASE11---
+        case 11: // Photos
+          // Left: Upload button and Thumbnails
+          let photoListHtml = '<div class="flex flex-col space-y-3.5 text-center w-[45%] border-r border-[#E5E8EB] pr-4 justify-center h-full select-none">';
+          photoListHtml += '<button type="button" onclick="document.getElementById(\'w-files\').click();" class="py-3 bg-[#E8F3FF] hover:bg-[#D4E8FF] text-[#3182F6] rounded-xl text-[11px] font-black border-none transition active:scale-95 flex items-center justify-center space-x-1"><i data-lucide="camera" class="w-3.5 h-3.5"></i><span>\uc0ac\uc9c5 \ucd94\uac00\ud558\uae30</span></button>';
+          
+          // Thumbnails scroll wrapper
+          photoListHtml += '<div class="flex space-x-1.5 overflow-x-auto no-scrollbar py-1 whitespace-nowrap min-h-[50px] w-full items-center justify-center">';
+          if (wImages.length > 0) {
+            wImages.forEach((img, idx) => {
+              photoListHtml += '<div class="relative w-10 h-10 rounded-[8px] overflow-hidden border border-[#E5E8EB] flex-shrink-0"><img src="' + img + '" class="w-full h-full object-cover"><button type="button" onclick="removeImage(' + idx + ')" class="absolute top-0 right-0 w-3.5 h-3.5 bg-slate-950/80 rounded-full flex items-center justify-center text-rose-500 border border-slate-800"><i data-lucide="x" class="w-2.5 h-2.5"></i></button></div>';
+            });
+          } else {
+            photoListHtml += '<span class="text-[10px] text-slate-400 font-bold">\ub4f1\ub85d\ub41c \uc0ac\uc9c5 \uc5c6\uc74c</span>';
+          }
+          photoListHtml += '</div></div>';
+
+          // Right: Status
+          const photoRightHtml = '<div class="flex flex-col items-center justify-center text-center w-[55%] pl-4 space-y-3.5">' +
+            '<div class="w-16 h-16 rounded-[22px] bg-[#E8F3FF] flex items-center justify-center text-[#3182F6] shadow-sm mb-1">' +
+              '<i data-lucide="camera" class="w-8 h-8 stroke-[2.5] text-emerald-400"></i>' +
+            '</div>' +
+            '<div class="space-y-1">' +
+              '<p class="text-[11px] text-[#8B95A1] font-bold">\ud604\uc7a5 \uc0ac\uc9c5\uc744 \ub4f1\ub85d\ud574 \uc8fc\uc138\uc694</p>' +
+              '<h2 class="text-2xl font-black text-[#191F28] tracking-tight leading-snug">\uc0ac\uc9c5 ' + wImages.length + '\uc7a5</h2>' +
+              '<p class="text-[10px] text-[#3182F6] font-bold">\uc0ac\uc9c5 \uc120\ud0dd \ud6c4 \ub2e4\uc74c\uc73c\ub85c \uc774\ub3d9\ud558\uc138\uc694</p>' +
+            '</div>' +
+          '</div>';
+
+          extraEl.innerHTML = photoListHtml + photoRightHtml;
+          lucide.createIcons();
+
+          if (titleEl) titleEl.textContent = "12\ub2e8\uacc4: \ud604\uc7a5 \uc0ac\uc9c5";
+          if (leftText) leftText.textContent = "\uc774\uc804 \ubcd1\ud574\ucda9";
+          if (centerText) centerText.textContent = "\uc0ac\uc9c5 \uc120\ud0dd (PC/ALBUM)";
+          if (rightText) rightText.textContent = "\uc74c\uc131 \uae30\ub85d\uc73c\ub85c";
+          break;
+---REPLACE_CASE11---
+        case 11: // Photos
+          // Left: Upload button and Thumbnails
+          let photoListHtml = '<div class="flex flex-col space-y-3.5 text-center w-[45%] border-r border-[#E5E8EB] pr-4 justify-center h-full select-none">';
+          photoListHtml += '<button type="button" onclick="document.getElementById(\'w-files\').click();" class="py-3 bg-[#E8F3FF] hover:bg-[#D4E8FF] text-[#3182F6] rounded-xl text-[11px] font-black border-none transition active:scale-95 flex items-center justify-center space-x-1"><i data-lucide="camera" class="w-3.5 h-3.5"></i><span>사진 추가하기</span></button>';
+          
+          // Thumbnails scroll wrapper
+          photoListHtml += '<div class="flex space-x-1.5 overflow-x-auto no-scrollbar py-1 whitespace-nowrap min-h-[50px] w-full items-center justify-center">';
+          if (wImages.length > 0) {
+            wImages.forEach((img, idx) => {
+              photoListHtml += '<div class="relative w-10 h-10 rounded-[8px] overflow-hidden border border-[#E5E8EB] flex-shrink-0"><img src="' + img + '" class="w-full h-full object-cover"><button type="button" onclick="removeImage(' + idx + ')" class="absolute top-0 right-0 w-3.5 h-3.5 bg-slate-950/80 rounded-full flex items-center justify-center text-rose-500 border border-slate-800"><i data-lucide="x" class="w-2.5 h-2.5"></i></button></div>';
+            });
+          } else {
+            photoListHtml += '<span class="text-[10px] text-slate-400 font-bold">등록된 사진 없음</span>';
+          }
+          photoListHtml += '</div></div>';
+
+          // Right: Status
+          const photoRightHtml = '<div class="flex flex-col items-center justify-center text-center w-[55%] pl-4 space-y-3.5">' +
+            '<div class="w-16 h-16 rounded-[22px] bg-[#E8F3FF] flex items-center justify-center text-[#3182F6] shadow-sm mb-1">' +
+              '<i data-lucide="camera" class="w-8 h-8 stroke-[2.5] text-emerald-400"></i>' +
+            '</div>' +
+            '<div class="space-y-1">' +
+              '<p class="text-[11px] text-[#8B95A1] font-bold">현장 사진을 등록해 주세요</p>' +
+              '<h2 class="text-2xl font-black text-[#191F28] tracking-tight leading-snug">사진 ' + wImages.length + '장</h2>' +
+              '<p class="text-[10px] text-[#3182F6] font-bold">사진 선택 후 다음으로 이동하세요</p>' +
+            '</div>' +
+          '</div>';
+
+          extraEl.innerHTML = photoListHtml + photoRightHtml;
+          lucide.createIcons();
+
+          if (titleEl) titleEl.textContent = "12단계: 현장 사진";
+          if (leftText) leftText.textContent = "이전 병해충";
+          if (centerText) centerText.textContent = "사진 선택 (PC/ALBUM)";
+          if (rightText) rightText.textContent = "음성 기록으로";
+          break;
+---TARGET_CASE12---
+        case 12: // Voice STT
+          // Left: Recording triggers & Output text block
+          let voiceLeftHtml = '<div class="flex flex-col space-y-2.5 text-center w-[45%] border-r border-[#E5E8EB] pr-4 justify-center h-full select-none">';
+          voiceLeftHtml += '<button type="button" onclick="triggerSTT()" class="py-3 bg-[#FFF9E6] hover:bg-[#FFF3CD] text-[#D97706] rounded-xl text-[11px] font-black border-none transition active:scale-95 flex items-center justify-center space-x-1"><i data-lucide="mic" class="w-3.5 h-3.5"></i><span>' + (isRecording ? "\ub179\uc74c \uc91d..." : "\ubaa9\uc18c\ub9ac \uae30\ub85d") + '</span></button>';
+          
+          if (isRecording) {
+            voiceLeftHtml += '<div class="bg-[#E8F3FF] rounded-[12px] p-2 flex items-center justify-center space-x-1.5 min-h-[40px]"><div class="w-1.5 h-5 bg-[#3182F6] rounded-full wave-bar"></div><div class="w-1.5 h-5 bg-[#3182F6] rounded-full wave-bar"></div><div class="w-1.5 h-5 bg-[#3182F6] rounded-full wave-bar"></div><span class="text-[9px] text-[#3182F6] font-bold">\ub4e3\uace0 \uc788\uc5b4\uc694...</span></div>';
+          } else {
+            voiceLeftHtml += '<div class="text-[9px] border border-slate-100 p-2 rounded-xl text-slate-500 font-semibold bg-slate-50/50 max-h-[80px] overflow-y-auto leading-relaxed text-left line-clamp-3" title="' + (wTaskDetail || "\ubaa8\uc758 \uc74c\uc131 \ub370\uc774\ud130 \uc5c6\uc74c") + '">' + (wTaskDetail || "\ubaa9\uc18c\ub9ac\ub85c \ub0a8\uae34 \uc7ec\uae30\uc5d0 \ud45c\uc2dc\ub429\ub2c8\ub2e4.") + '</div>';
+          }
+          voiceLeftHtml += '</div>';
+
+          // Right: Status
+          const voiceRightHtml = '<div class="flex flex-col items-center justify-center text-center w-[55%] pl-4 space-y-3.5">' +
+            '<div class="w-16 h-16 rounded-[22px] bg-[#FFF9E6] flex items-center justify-center text-amber-500 shadow-sm mb-1">' +
+              '<i data-lucide="mic" class="w-8 h-8 stroke-[2.5]"></i>' +
+            '</div>' +
+            '<div class="space-y-1">' +
+              '<p class="text-[11px] text-[#8B95A1] font-bold">\uc624\ub298 \uc791\uc5c5\uc5d0 \ub300\ud574 \ub4e4\ub824\uc8fc\uc138\uc694</p>' +
+              '<h2 class="text-2xl font-black text-[#191F28] tracking-tight leading-snug">' + (isRecording ? "\ub4e3\ub294 \uc91d" : "\ub179\uc74c \ub300\uae30") + '</h2>' +
+              '<p class="text-[10px] text-[#3182F6] font-bold">\ub9c8\uc774\ud06c??uc5b4 \ub204\ub974\uace0 \ub9d0\ud558\uc138\uc694</p>' +
+            '</div>' +
+          '</div>';
+
+          extraEl.innerHTML = voiceLeftHtml + voiceRightHtml;
+          lucide.createIcons();
+
+          if (titleEl) titleEl.textContent = "13\ub2e8\uacc4: \ubaa9\uc18c\ub9ac \uc77c\uc9c0";
+          if (leftText) leftText.textContent = "\uc774\uc804 \uc0ac\uc9c5";
+          if (centerText) centerText.textContent = "\uc74c\uc131 \ub179\uc74c \uc2dc\uc791";
+          if (rightText) rightText.textContent = "\uc804\uc1a\ubc0f \uc800\uc7a5";
+          break;
+---REPLACE_CASE12---
+        case 12: // Voice STT
+          // Left: Recording triggers & Output text block
+          let voiceLeftHtml = '<div class="flex flex-col space-y-2.5 text-center w-[45%] border-r border-[#E5E8EB] pr-4 justify-center h-full select-none">';
+          voiceLeftHtml += '<button type="button" onclick="triggerSTT()" class="py-3 bg-[#FFF9E6] hover:bg-[#FFF3CD] text-[#D97706] rounded-xl text-[11px] font-black border-none transition active:scale-95 flex items-center justify-center space-x-1"><i data-lucide="mic" class="w-3.5 h-3.5"></i><span>' + (isRecording ? "녹음 중..." : "목소리 기록") + '</span></button>';
+          
+          if (isRecording) {
+            voiceLeftHtml += '<div class="bg-[#E8F3FF] rounded-[12px] p-2 flex items-center justify-center space-x-1.5 min-h-[40px]"><div class="w-1.5 h-5 bg-[#3182F6] rounded-full wave-bar"></div><div class="w-1.5 h-5 bg-[#3182F6] rounded-full wave-bar"></div><div class="w-1.5 h-5 bg-[#3182F6] rounded-full wave-bar"></div><span class="text-[9px] text-[#3182F6] font-bold">듣고 있어요...</span></div>';
+          } else {
+            voiceLeftHtml += '<div class="text-[9px] border border-slate-100 p-2 rounded-xl text-slate-500 font-semibold bg-slate-50/50 max-h-[80px] overflow-y-auto leading-relaxed text-left line-clamp-3" title="' + (wTaskDetail || "모의 음성 데이터 없음") + '">' + (wTaskDetail || "목소리로 남긴 일지가 여기에 표시됩니다.") + '</div>';
+          }
+          voiceLeftHtml += '</div>';
+
+          // Right: Status
+          const voiceRightHtml = '<div class="flex flex-col items-center justify-center text-center w-[55%] pl-4 space-y-3.5">' +
+            '<div class="w-16 h-16 rounded-[22px] bg-[#FFF9E6] flex items-center justify-center text-amber-500 shadow-sm mb-1">' +
+              '<i data-lucide="mic" class="w-8 h-8 stroke-[2.5]"></i>' +
+            '</div>' +
+            '<div class="space-y-1">' +
+              '<p class="text-[11px] text-[#8B95A1] font-bold">오늘 작업에 대해 들려주세요</p>' +
+              '<h2 class="text-2xl font-black text-[#191F28] tracking-tight leading-snug">' + (isRecording ? "듣는 중" : "녹음 대기") + '</h2>' +
+              '<p class="text-[10px] text-[#3182F6] font-bold">마이크 버튼 누르고 말하세요</p>' +
+            '</div>' +
+          '</div>';
+
+          extraEl.innerHTML = voiceLeftHtml + voiceRightHtml;
+          lucide.createIcons();
+
+          if (titleEl) titleEl.textContent = "13단계: 목소리 일지";
+          if (leftText) leftText.textContent = "이전 사진";
+          if (centerText) centerText.textContent = "음성 녹음 시작";
+          if (rightText) rightText.textContent = "전송 및 저장";
+          break;

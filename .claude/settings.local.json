@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(powershell -NoProfile -Command \"Get-ChildItem -Force 'C:\\\\아카이빙 시스템' | Select-Object Name,Mode\")",
+      "Bash(powershell -NoProfile -Command \"Get-Content 'C:\\\\아카이빙 시스템\\\\package.json'\")"
+    ]
+  }
+}

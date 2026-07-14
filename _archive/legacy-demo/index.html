@@ -1,0 +1,2192 @@
+<!DOCTYPE html>
+<html lang="ko" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>순수유자 영농 아카이빙 & 관제 시스템</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="'순수유자' 농가의 고품격 영농일지 기록 및 실시간 관제 시스템 초기 MVP 데모입니다.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Outfit', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              yellow: '#FCD34D', // 유자 옐로우
+              gold: '#D97706',
+              green: '#10B981', // 친환경 초록
+              darkgreen: '#065F46',
+              slate: '#0F172A',
+            },
+            toss: {
+              bg: '#F2F4F6',
+              blue: '#3182F6',
+              'blue-light': '#E8F3FF',
+              'text-main': '#191F28',
+              'text-sub': '#4E5968',
+              border: '#E5E8EB',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- PWA Manifest & App Support (Inlined via Data URI for Demo) -->
+  <link rel="manifest" href="data:application/json;base64,ewogICJhbmNob3IiOiAiaW5kZXguaHRtbCIsCiAgIm5hbWUiOiAi7Iic7IiY7Jyg7J6QIOyYgeqGjSDslYTsubTsnZTrspkgJiDqsIDsoJwg7Iuc7Iqk7YWcIiwKICAic2hvcnRfbmFtZSI6IOyImOyImOycoOyekCIsCiAgInN0YXJ0X3VybCI6ICIuL2luZGV4Lmh0bWwiLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiMwRjE3MkEiLAogICJ0aGVtZV9jb2xvciI6ICIjRkNELTM0RCIsCiAgImljb25zIjogWwogICAgewogICAgICAic3JjIjogImh0dHBzOi8vaW1nLmljb25zOC5jb20vZXh0ZXJuYWwvbm9vbnktYnJhbmQtbm9vbnkvZXh0ZXJuYWwvY2l0cnVzLWZydWl0cy1ub29ueS1icmFuZC1ub29ueS5wbmciLAogICAgICAic2l6ZXMiOiAiMTI4eDEyOCIsCiAgICAgICJ0eXBlIjogImltYWdlL3BuZyIKICAgIH0KICBdCn0=">
+  
+  <style>
+    /* Toss Card design system (Replaced glassmorphism) */
+    .glass-card {
+      background: #FFFFFF;
+      border: 1px solid #E5E8EB;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.015);
+    }
+    .glass-input {
+      background: #F2F4F6;
+      border: 1px solid transparent;
+      color: #191F28;
+    }
+    .glass-input:focus {
+      border-color: #3182F6;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 2px rgba(49, 130, 246, 0.15);
+    }
+    /* Wave animation for virtual STT */
+    @keyframes wave {
+      0%, 100% { transform: scaleY(0.3); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      animation: wave 1.2s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.6s; }
+
+    /* Hide scrollbars but keep functionality */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="h-full bg-[#F2F4F6] text-[#191F28] font-sans flex flex-col antialiased">
+
+  <!-- Header Section -->
+  <header class="w-full bg-white border-b border-[#E5E8EB] sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Logo -->
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-brand-yellow to-amber-500 flex items-center justify-center shadow-sm">
+          <i data-lucide="citrus" class="w-6 h-6 text-slate-950 stroke-[2.5]"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-[#191F28] flex items-center">
+            순수유자 <span class="text-xs font-bold px-2 py-0.5 ml-2 bg-[#FFF9E6] text-amber-600 rounded-full border border-amber-500/10">MVP</span>
+          </h1>
+          <p class="text-[10px] text-[#8B95A1]">영농 아카이빙 & 관제 시스템</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="flex items-center space-x-2 bg-[#F2F4F6] p-1.5 rounded-xl border-none">
+        <button id="btn-to-worker" onclick="switchView('worker')" class="px-4 py-2 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all duration-300">
+          <i data-lucide="user" class="w-3.5 h-3.5"></i>
+          <span>작업자 모드</span>
+        </button>
+        <button id="btn-to-admin" onclick="switchView('admin')" class="px-4 py-2 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all duration-300">
+          <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+          <span>관리자 대시보드</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 overflow-y-auto max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    
+    <!-- ============================================== -->
+    <!-- [VIEW 1: WORKER MOBILE VIEW]                   -->
+    <!-- ============================================== -->
+    <section id="view-worker" class="w-full flex justify-center py-4">
+      <!-- Mobile Container Frame (To simulate app behavior) -->
+      <div class="w-full max-w-md bg-[#F2F4F6] border border-[#E5E8EB] rounded-[3.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] p-4 relative overflow-hidden flex flex-col ring-8 ring-white">
+        <!-- Status Bar Simulator -->
+        <div class="flex justify-between items-center px-6 py-2 text-[10px] text-[#4E5968] font-bold tracking-wider">
+          <span id="mobile-time">11:30</span>
+          <div class="w-20 h-4 bg-white rounded-full absolute left-1/2 -translate-x-1/2 top-2 border border-[#E5E8EB]/50"></div>
+          <div class="flex items-center space-x-1.5">
+            <i data-lucide="wifi" class="w-3 h-3"></i>
+            <i data-lucide="battery" class="w-3 h-3 text-emerald-500"></i>
+          </div>
+        </div>
+
+        <!-- Mobile Action Header -->
+        <div class="flex items-center justify-between px-4 pt-1.5 pb-2.5 border-b border-[#E5E8EB] bg-white rounded-t-[20px]">
+          <button type="button" onclick="toggleSidebar()" class="px-2.5 py-1.5 bg-[#F2F4F6] border-none text-[#4E5968] hover:text-[#191F28] rounded-[12px] flex items-center text-[10px] font-bold active:scale-95 transition">
+            <i data-lucide="menu" class="w-3.5 h-3.5 mr-1 text-[#3182F6]"></i>
+            <span id="menu-toggle-text">목록 열기</span>
+          </button>
+          <span class="text-xs font-extrabold text-[#191F28] tracking-tight">현장 영농기록</span>
+          <i data-lucide="citrus" class="w-4 h-4 text-amber-500"></i>
+        </div>
+
+        <!-- Scrollable Worker Interface (Overlay Sidebar Wizard Style) -->
+        <div class="flex-1 flex relative overflow-hidden bg-white rounded-b-[20px]" style="max-height: 720px; min-height: 580px;">
+          <!-- Left Column Sidebar: Absolute Slide-over (48% width) -->
+          <div class="absolute left-0 top-0 h-full w-[48%] bg-white border-r border-[#E5E8EB] overflow-y-auto no-scrollbar py-4 px-2.5 flex flex-col space-y-1.5 select-none z-30 transition-transform duration-300 transform -translate-x-full shadow-[4px_0_24px_rgba(0,0,0,0.02)]" id="wizard-steps-list-container">
+            <!-- Dynamically populated step items -->
+          </div>
+
+          <!-- Dim Overlay Mask when sidebar is open -->
+          <div id="sidebar-overlay-mask" onclick="toggleSidebar()" class="absolute inset-0 bg-[#191F28]/35 z-20 backdrop-blur-[2px] transition-opacity duration-300 hidden"></div>
+
+          <!-- Right Column: Current Step Control Area (Full width) -->
+          <div class="flex-1 flex flex-col justify-between px-5 py-5 w-full z-10 bg-white">
+            
+            <!-- Mini Progress Indicator -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between items-center text-xs text-[#4E5968] font-bold uppercase tracking-wider">
+                <span id="wizard-step-title" class="text-sm font-extrabold text-[#191F28]">1단계: 작업 일자</span>
+                <span id="wizard-step-fraction" class="text-sm text-[#8B95A1] font-semibold">1 / 13</span>
+              </div>
+              <div class="w-full bg-[#F2F4F6] h-1.5 rounded-full overflow-hidden">
+                <div id="wizard-progress-bar" class="bg-[#3182F6] h-full transition-all duration-300" style="width: 7.6%"></div>
+              </div>
+            </div>
+
+            <!-- Horizontal Scroll View for Option Items (Carousel) -->
+            <div class="w-full mt-3">
+              <p class="text-xs text-[#4E5968] font-semibold mb-1.5" id="wizard-scroll-instruction">세부 옵션을 선택하세요 (슬라이드 가능)</p>
+              <div id="wizard-horizontal-items-container" class="w-full overflow-x-auto no-scrollbar flex space-x-2 py-2 px-1 whitespace-nowrap scroll-smooth">
+                <!-- Dynamically populated carousel capsules -->
+              </div>
+            </div>
+
+            <!-- Central Value Display -->
+            <div class="flex-1 flex flex-col items-center justify-center text-center py-3 space-y-3">
+              <div id="wizard-icon-container" class="w-16 h-16 rounded-[22px] bg-[#E8F3FF] flex items-center justify-center text-[#3182F6] shadow-sm mb-1">
+                <i data-lucide="calendar" class="w-8 h-8 stroke-[2.5]"></i>
+              </div>
+              <div class="space-y-1">
+                <p id="wizard-instruction" class="text-sm text-[#8B95A1] font-bold">오늘의 작업 날짜가 맞나요?</p>
+                <h2 id="wizard-value-display" class="text-3xl font-black text-[#191F28] tracking-tight leading-snug">2026-06-23</h2>
+                <p id="wizard-sub-display" class="text-xs text-[#3182F6] font-semibold h-4"></p>
+              </div>
+              <!-- Custom content (like file previews, speech overlay) -->
+              <div id="wizard-extra-container" class="w-full max-w-xs hidden"></div>
+            </div>
+
+            <!-- Wizard Actions (Max 3 Buttons) -->
+            <div class="space-y-3 pt-4 border-t border-[#E5E8EB]">
+              <div class="grid grid-cols-3 gap-2" id="wizard-buttons-container">
+                <button type="button" id="btn-wizard-left" onclick="handleWizardLeft()" class="py-4 bg-[#F2F4F6] text-[#4E5968] rounded-[20px] text-sm font-extrabold hover:bg-[#E5E8EB] transition active:scale-95 flex flex-col items-center justify-center border-none">
+                  <i data-lucide="chevron-left" class="w-4 h-4 mb-0.5 text-[#4E5968]"></i>
+                  <span id="btn-wizard-left-text">하루 전</span>
+                </button>
+                <button type="button" id="btn-wizard-center" onclick="handleWizardCenter()" class="py-4 bg-[#3182F6] text-white rounded-[20px] text-sm font-black hover:bg-[#1B64DA] transition active:scale-95 flex flex-col items-center justify-center shadow-[0_8px_16px_rgba(49,130,246,0.15)] border-none">
+                  <i data-lucide="check" class="w-4 h-4 mb-0.5 stroke-[2.5]"></i>
+                  <span id="btn-wizard-center-text">선택 완료</span>
+                </button>
+                <button type="button" id="btn-wizard-right" onclick="handleWizardRight()" class="py-4 bg-[#F2F4F6] text-[#4E5968] rounded-[20px] text-sm font-extrabold hover:bg-[#E5E8EB] transition active:scale-95 flex flex-col items-center justify-center border-none">
+                  <i data-lucide="chevron-right" class="w-4 h-4 mb-0.5 text-[#4E5968]"></i>
+                  <span id="btn-wizard-right-text">하루 뒤</span>
+                </button>
+              </div>
+              <input type="file" id="w-files" multiple class="hidden" onchange="handleFileChange(event)">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- [VIEW 2: ADMIN CONTROL DASHBOARD]              -->
+    <!-- ============================================== -->
+    <section id="view-admin" class="w-full space-y-6 hidden text-[#191F28]">
+      <!-- Title & Time Bar -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between space-y-2 md:space-y-0">
+        <div>
+          <h2 class="text-2xl font-black tracking-tight text-[#191F28] flex items-center">
+            실시간 영농 관제 대시보드
+            <span class="ml-3 px-2.5 py-0.5 text-[10px] font-bold bg-[#E8F3FF] text-[#3182F6] rounded-full flex items-center border border-[#3182F6]/10">
+              <span class="w-1.5 h-1.5 bg-[#3182F6] rounded-full animate-ping mr-1.5"></span>
+              관제 연결됨 (Live)
+            </span>
+          </h2>
+          <p class="text-xs text-[#8B95A1] font-medium mt-0.5">친환경 '순수유자' 영농 데이터 분석 및 장비 알림 패널</p>
+        </div>
+        <div class="flex items-center space-x-3">
+          <span class="text-xs text-[#8B95A1] font-semibold" id="admin-time-string">2026년 06월 23일 화요일</span>
+          <button onclick="resetData()" class="px-4 py-2.5 bg-white border border-[#E5E8EB] rounded-[16px] text-xs font-bold hover:bg-rose-50 hover:border-rose-200 text-rose-500 flex items-center space-x-1.5 shadow-sm active:scale-95 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>일지 리셋</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. KPI TOP CARDS -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- KPI 1: 친환경 유박 자재 투입 -->
+        <div class="glass-card rounded-[24px] p-6 relative overflow-hidden flex flex-col justify-between h-32 shadow-none border-[#E5E8EB] bg-white">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-xs font-bold text-[#8B95A1] uppercase tracking-wider">친환경 유박 자재량</p>
+              <h3 class="text-2xl font-black text-[#191F28] mt-1.5" id="kpi-organic-fertilizer">0 kg</h3>
+            </div>
+            <span class="p-3 bg-[#FFF9E6] rounded-[18px] text-amber-500 border-none">
+              <i data-lucide="package" class="w-5 h-5"></i>
+            </span>
+          </div>
+          <div class="text-[10px] text-[#4E5968] font-semibold flex items-center">
+            <span class="text-[#3182F6] font-semibold mr-1.5">T03(시비)</span>
+            <span>올해 유기물 비료 누적 투입</span>
+          </div>
+        </div>
+
+        <!-- KPI 2: 친환경 약제 방제량 -->
+        <div class="glass-card rounded-[24px] p-6 relative overflow-hidden flex flex-col justify-between h-32 shadow-none border-[#E5E8EB] bg-white">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-xs font-bold text-[#8B95A1] uppercase tracking-wider">황토유황 & 기계유제</p>
+              <h3 class="text-2xl font-black text-[#3182F6] mt-1.5" id="kpi-pest-materials">0 L</h3>
+            </div>
+            <span class="p-3 bg-[#E8F3FF] rounded-[18px] text-[#3182F6] border-none">
+              <i data-lucide="droplet" class="w-5 h-5"></i>
+            </span>
+          </div>
+          <div class="text-[10px] text-[#4E5968] font-semibold flex items-center">
+            <span class="text-[#3182F6] font-semibold mr-1.5">T04(방제)</span>
+            <span>자재별 총 살포량 합산</span>
+          </div>
+        </div>
+
+        <!-- KPI 3: 누적 노동력 투입 -->
+        <div class="glass-card rounded-[24px] p-6 relative overflow-hidden flex flex-col justify-between h-32 shadow-none border-[#E5E8EB] bg-white">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-xs font-bold text-[#8B95A1] uppercase tracking-wider">누적 노동력 (M-M)</p>
+              <h3 class="text-2xl font-black text-[#191F28] mt-1.5" id="kpi-total-labor">0 MD</h3>
+            </div>
+            <span class="p-3 bg-[#E8F3FF] text-[#3182F6] rounded-[18px] border-none">
+              <i data-lucide="users" class="w-5 h-5"></i>
+            </span>
+          </div>
+          <div class="text-[10px] text-[#4E5968] font-semibold flex items-center">
+            <span class="text-[#3182F6] font-semibold mr-1.5" id="kpi-labor-diff">+0 MD</span>
+            <span>지난달 대비 누적 추이</span>
+          </div>
+        </div>
+
+        <!-- KPI 4: 예초기 예방 정비 -->
+        <div class="glass-card rounded-[24px] p-6 relative overflow-hidden flex flex-col justify-between h-32 shadow-none border-[#E5E8EB] bg-white cursor-pointer hover:border-rose-300 transition-all duration-300 active:scale-[0.98]" onclick="showMowerModal()">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-xs font-bold text-[#8B95A1] uppercase tracking-wider">예초기 날 마모도</p>
+              <div class="flex items-baseline space-x-2 mt-1.5">
+                <h3 class="text-2xl font-black text-rose-500" id="kpi-mower-wear">92%</h3>
+                <span class="text-[9px] text-rose-500 font-extrabold animate-pulse" id="kpi-mower-alert">⚠️ 교체필요</span>
+              </div>
+            </div>
+            <span class="p-3 bg-rose-50 text-rose-500 rounded-[18px] border-none">
+              <i data-lucide="cog" class="w-5 h-5"></i>
+            </span>
+          </div>
+          <div>
+            <div class="w-full bg-[#F2F4F6] rounded-full h-1.5 mb-1.5 overflow-hidden">
+              <div id="kpi-mower-bar" class="bg-rose-500 h-1.5 rounded-full" style="width: 92%"></div>
+            </div>
+            <p class="text-[9px] text-[#4E5968] font-bold flex justify-between">
+              <span>누적 작동: 38시간</span>
+              <span class="text-rose-500">관리 필요</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. CHARTS GRID -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Labor Chart (2 cols on large screen) -->
+        <div class="glass-card rounded-[28px] p-6 lg:col-span-2 space-y-4 shadow-none bg-white border-[#E5E8EB]">
+          <div class="flex justify-between items-center">
+            <div>
+              <h3 class="font-extrabold text-[#191F28] text-base">노동력 투입 월별 추이 (Man-Month)</h3>
+              <p class="text-xs text-[#8B95A1] font-medium mt-0.5">월별 아바님의 영농 투입 공수 데이터 누적 통계</p>
+            </div>
+            <div class="px-3 py-1 bg-[#F2F4F6] text-[#4E5968] border-none rounded-lg text-xs font-bold">
+              올해 누계
+            </div>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="chart-labor"></canvas>
+          </div>
+        </div>
+
+        <!-- Live Environmental Telemetry (1 col) -->
+        <div class="glass-card rounded-[28px] p-6 space-y-4 flex flex-col shadow-none bg-white border-[#E5E8EB]">
+          <div class="flex justify-between items-center">
+            <div>
+              <h3 class="font-extrabold text-[#191F28] text-base flex items-center">
+                <i data-lucide="activity" class="w-4.5 h-4.5 text-[#3182F6] mr-1.5"></i>
+                실시간 환경 센서 관제
+              </h3>
+              <p class="text-xs text-[#8B95A1] font-medium mt-0.5">영농 비닐하우스 내 가상 환경 데이터 시계열</p>
+            </div>
+            <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping"></span>
+          </div>
+          <!-- Live Indicators -->
+          <div class="grid grid-cols-3 gap-2 text-center py-1">
+            <div class="bg-[#F2F4F6] rounded-[14px] p-2.5">
+              <span class="text-[9px] text-[#4E5968] font-bold block">온도</span>
+              <span class="text-xs font-extrabold text-orange-500 mt-0.5 block" id="tele-temp">24.5 °C</span>
+            </div>
+            <div class="bg-[#F2F4F6] rounded-[14px] p-2.5">
+              <span class="text-[9px] text-[#4E5968] font-bold block">습도</span>
+              <span class="text-xs font-extrabold text-[#3182F6] mt-0.5 block" id="tele-humi">62 %</span>
+            </div>
+            <div class="bg-[#F2F4F6] rounded-[14px] p-2.5">
+              <span class="text-[9px] text-[#4E5968] font-bold block">토양 수분</span>
+              <span class="text-xs font-extrabold text-emerald-500 mt-0.5 block" id="tele-soil">35 %</span>
+            </div>
+          </div>
+          <!-- Line Chart -->
+          <div class="relative flex-1 min-h-[160px]">
+            <canvas id="chart-sensor"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. RECORD TABLE -->
+      <div class="glass-card rounded-[28px] p-6 space-y-5 shadow-none bg-white border-[#E5E8EB]">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-3 sm:space-y-0">
+          <div>
+            <h3 class="font-extrabold text-[#191F28] text-base">친환경 영농 아카이브 대장</h3>
+            <p class="text-xs text-[#8B95A1] font-medium mt-0.5">국립농산물품질관리원 제출용 규격 영농일지 기록 관리 목록</p>
+          </div>
+          
+          <div class="flex items-center space-x-2.5">
+            <!-- Filter Option -->
+            <select id="filter-business-type" onchange="renderLogs()" class="bg-[#F2F4F6] text-[#4E5968] font-bold border-none rounded-[14px] px-3.5 py-2.5 cursor-pointer focus:outline-none">
+              <option value="ALL">전체 보기</option>
+              <option value="ORGANIC_YUJA">유기농 유자</option>
+              <option value="NURSERY">유자 묘목</option>
+            </select>
+            <!-- CSV Download -->
+            <button onclick="downloadCSV()" class="px-4.5 py-2.5 bg-[#10B981] hover:bg-[#0D9A6A] text-white rounded-[16px] text-xs font-bold transition flex items-center space-x-1.5 shadow-[0_8px_16px_rgba(16,185,129,0.15)] border-none active:scale-95">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>농관원 규격 CSV 다운로드</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="overflow-x-auto border border-[#E5E8EB] rounded-[20px] bg-white">
+          <table class="min-w-full divide-y divide-[#E5E8EB] text-xs text-left">
+            <thead class="bg-[#F9FAFB] text-[#4E5968] font-bold uppercase tracking-wider">
+              <tr>
+                <th class="px-4 py-3.5">일자</th>
+                <th class="px-4 py-3.5">구분</th>
+                <th class="px-4 py-3.5">작물 / 품종</th>
+                <th class="px-4 py-3.5">작업 단계 / 카테고리</th>
+                <th class="px-4 py-3.5">사용 자재 및 투입량</th>
+                <th class="px-4 py-3.5">노동인원 / 날씨</th>
+                <th class="px-4 py-3.5">병해충/장비 로그</th>
+                <th class="px-4 py-3.5">현장 사진</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#E5E8EB] text-[#4E5968]" id="log-table-body">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+          <div id="no-data-alert" class="text-center py-12 text-[#8B95A1] hidden">
+            <i data-lucide="database-backup" class="w-9 h-9 mx-auto mb-2 text-[#D0D6DD]"></i>
+            <span class="font-bold text-sm">등록된 영농 기록이 없습니다.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Global Footer -->
+  <footer class="w-full border-t border-[#E5E8EB] bg-[#F2F4F6] py-6 text-center text-[11px] text-[#8B95A1]">
+    <p>&copy; 2026 순수유자 영농조합. All Rights Reserved. 개발자 자격 MVP 프로토타입</p>
+  </footer>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 bg-[#191F28]/95 text-white px-6 py-4 rounded-[20px] flex items-center space-x-3.5 shadow-[0_12px_36px_rgba(0,0,0,0.15)] translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="w-6 h-6 bg-[#3182F6] rounded-full flex items-center justify-center text-white">
+      <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
+    </div>
+    <div>
+      <h4 class="text-xs font-extrabold text-white" id="toast-title">성공</h4>
+      <p class="text-[11px] text-[#D0D6DD]" id="toast-message">작업 일지가 저장되었습니다.</p>
+    </div>
+  </div>
+
+  <!-- Dialog / Modal: Mower Blade Maintenance -->
+  <div id="mower-modal" class="fixed inset-0 bg-[#191F28]/35 backdrop-blur-[2px] z-50 flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300">
+    <div class="bg-white max-w-sm w-full mx-4 rounded-[28px] p-6 border border-[#E5E8EB] shadow-[0_12px_40px_rgba(0,0,0,0.08)] relative space-y-4">
+      <div class="flex items-center space-x-3 text-rose-500">
+        <div class="p-3 bg-rose-50 rounded-2xl">
+          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 class="font-extrabold text-[#191F28] text-base">예초기 예방정비 경고</h3>
+          <p class="text-xs text-rose-500 font-bold">날 교체 주기 초과 알림</p>
+        </div>
+      </div>
+      <p class="text-xs text-[#4E5968] leading-relaxed">
+        현재 예초기 작동 시간이 <strong>38시간</strong>에 도달하여 마모도가 <strong>92%</strong>로 관측되었습니다. 회전 날 무딤으로 인한 사고 및 유자나무 가지 손상을 막기 위해 즉시 예초기 날을 교체해 주십시오.
+      </p>
+      <div class="bg-[#F2F4F6] p-4 rounded-2xl text-[11px] text-[#4E5968] space-y-1.5 border-none">
+        <div class="flex justify-between"><span>최근 날 정비:</span><span class="font-bold">2026-05-12</span></div>
+        <div class="flex justify-between"><span>권장 교체 주기:</span><span class="font-bold">30시간</span></div>
+      </div>
+      <div class="flex space-x-2 pt-2">
+        <button onclick="resetMowerBlade()" class="flex-1 py-3 bg-[#3182F6] hover:bg-[#1B64DA] text-white rounded-[16px] text-xs font-extrabold transition shadow-sm active:scale-95 border-none">
+          예초기 날 교체 완료 (초기화)
+        </button>
+        <button onclick="hideMowerModal()" class="px-5 py-3 bg-[#F2F4F6] hover:bg-[#E5E8EB] text-[#4E5968] rounded-[16px] text-xs font-bold transition active:scale-95 border-none">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Viewer Lightbox Modal -->
+  <div id="image-modal" class="fixed inset-0 bg-[#191F28]/80 backdrop-blur-md z-50 flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300" onclick="hideImageModal()">
+    <div class="max-w-3xl w-full p-4 flex flex-col items-center">
+      <img id="modal-image-preview" src="" class="max-h-[80vh] object-contain rounded-2xl border border-[#E5E8EB] shadow-2xl">
+      <p class="text-xs text-[#8B95A1] mt-3 font-semibold">클릭 시 닫기</p>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- JAVASCRIPT LOGIC                               -->
+  <!-- ============================================== -->
+  <script>
+    // ----------------------------------------------------
+    // Mock DB: LocalStorage & Defaults
+    // ----------------------------------------------------
+    // Setter functions for roulette clicks
+    window.selectDate = function(val) { wDate = val; updateWizardUI(); };
+    window.selectBusinessType = function(val) {
+      wBusinessType = val;
+      wCropName = '유자';
+      updateVarietiesOptions();
+      wStage = wBusinessType === 'NURSERY' ? NURSERY_STAGE_OPTIONS[0] : GROWTH_STAGE_OPTIONS[2];
+      updateWizardUI();
+    };
+    window.selectCropName = function(val) { wCropName = val; updateVarietiesOptions(); updateWizardUI(); };
+    window.selectCropVariety = function(val) { wCropVariety = val; updateWizardUI(); };
+    window.selectStage = function(val) { wStage = val; updateWizardUI(); };
+    window.selectTaskCategory = function(val) { wTaskCategory = val; updateWizardUI(); };
+    window.selectMaterials = function(val) {
+      wMaterials = val;
+      wAmount = wMaterials ? AMOUNT_OPTIONS[2] : '자재 없음';
+      updateWizardUI();
+    };
+    window.selectAmount = function(val) { wAmount = val; updateWizardUI(); };
+    window.selectLabor = function(val) { wLabor = parseInt(val); updateWizardUI(); };
+    window.selectWeather = function(val) { wWeather = val; updateWizardUI(); };
+    window.selectPest = function(val) {
+      const idx = wPestTags.indexOf(val);
+      if (idx > -1) { wPestTags.splice(idx, 1); } else { wPestTags.push(val); }
+      updateWizardUI();
+    };
+
+    // Generic Roulette Renderer
+    function renderVerticalRoulette(optionsList, selectedValue, onSelectMethod, iconName, iconColor, instructionText, selectedDisplayVal, guideText, isMulti, multiList) {
+      let rouletteHtml = '<div class="flex flex-col space-y-3 text-left w-[45%] border-r border-[#E5E8EB] pr-4 select-none justify-center h-full overflow-y-auto no-scrollbar max-h-[220px] py-1">';
+      optionsList.forEach(opt => {
+        const isSelected = isMulti ? (multiList || []).includes(opt.id) : opt.id === selectedValue;
+        let fontStyle = 'font-bold text-slate-400 text-sm opacity-60 hover:text-slate-600 cursor-pointer transition-all duration-200';
+        if (isSelected) {
+          fontStyle = isMulti
+            ? 'font-black text-rose-500 text-base scale-105 transition-all duration-200'
+            : 'font-black text-slate-900 text-lg scale-110 transition-all duration-300';
+        }
+        rouletteHtml += '<div class="' + fontStyle + ' py-0.5" onclick="window.' + onSelectMethod + '(\'' + opt.id + '\')">' + opt.name + '</div>';
+      });
+      rouletteHtml += '</div>';
+
+      const rightHtml = '<div class="flex flex-col items-center justify-center text-center w-[55%] pl-4 space-y-3.5">' +
+        '<div class="w-16 h-16 rounded-[22px] bg-[#E8F3FF] flex items-center justify-center text-[#3182F6] shadow-sm mb-1">' +
+          '<i data-lucide="' + iconName + '" class="w-8 h-8 stroke-[2.5] ' + (iconColor || '') + '"></i>' +
+        '</div>' +
+        '<div class="space-y-1">' +
+          '<p class="text-[11px] text-[#8B95A1] font-bold">' + instructionText + '</p>' +
+          '<h2 class="text-2xl font-black text-[#191F28] tracking-tight leading-snug">' + selectedDisplayVal + '</h2>' +
+          '<p class="text-[10px] text-[#3182F6] font-bold">' + guideText + '</p>' +
+        '</div>' +
+      '</div>';
+      return rouletteHtml + rightHtml;
+    }
+
+    const BUSINESS_OPTIONS = [
+      { id: "ORGANIC_YUJA", name: "유기농 유자", icon: "citrus" },
+      { id: "NURSERY", name: "유자 묘목", icon: "sprout" }
+    ];
+
+    const CROP_OPTIONS = ["유자", "미래향", "탱자(대목)"];
+
+    const MOCK_CROPS_VARIETY = {
+      "유자": ["일반유자", "다원", "재래종"],
+      "미래향": ["조생종", "중생종"],
+      "탱자(대목)": ["실생탱자", "비룡탱자"]
+    };
+
+    const GROWTH_STAGE_OPTIONS = ["발아기", "개화기", "과실비대기", "착색기/수확기", "휴면기"];
+    const NURSERY_STAGE_OPTIONS = ["1년차", "2년차", "3년차 이상"];
+
+    const TASK_CATEGORIES = [
+      { id: "T01", name: "전정", icon: "scissors", color: "from-amber-400 to-amber-600" },
+      { id: "T02", name: "가지유인", icon: "git-branch", color: "from-yellow-400 to-amber-500" },
+      { id: "T03", name: "시비 (비료)", icon: "leaf", color: "from-emerald-400 to-emerald-600" },
+      { id: "T04", name: "방제 (약제)", icon: "droplet", color: "from-teal-400 to-cyan-500" },
+      { id: "T05", name: "제초 (잡초)", icon: "shovel", color: "from-lime-500 to-emerald-600" },
+      { id: "T06", name: "수형 관리", icon: "vector", color: "from-amber-500 to-emerald-700" },
+      { id: "T07", name: "결실 조절", icon: "citrus", color: "from-amber-300 to-yellow-500" },
+      { id: "T08", name: "수확", icon: "package-open", color: "from-orange-500 to-red-600" }
+    ];
+
+    const MATERIALS_OPTIONS = ["자재 없음", "진성골드(유박)", "황토유황", "기계유제", "친환경 영양제"];
+    const AMOUNT_OPTIONS = ["자재 없음", "10kg / 10L", "20kg / 20L", "50kg / 50L", "100kg / 100L", "200kg / 200L", "500kg / 500L"];
+    const WEATHER_OPTIONS = ["맑음", "흐림", "비", "눈", "안개"];
+
+    const PEST_DISEASE_TAGS = [
+      { id: "D01", name: "더뎅이병", type: "disease" },
+      { id: "D02", name: "검은무늬병", type: "disease" },
+      { id: "D03", name: "탄저병", type: "disease" },
+      { id: "P01", name: "깍지벌레", type: "pest" },
+      { id: "P02", name: "응애", type: "pest" },
+      { id: "P03", name: "진딧물", type: "pest" }
+    ];
+
+    // Seed Data
+    const INITIAL_LOGS = [
+      {
+        id: 1,
+        date: "2026-06-10",
+        business_type: "ORGANIC_YUJA",
+        crop_name: "유자",
+        crop_variety: "다원",
+        growth_stage: "과실비대기",
+        nursery_stage: "",
+        task_category: "T03",
+        task_detail: "유기농 유자 구역에 친환경 비료 시비 작업 완료. 진성골드 유박 살포하여 생육 영양분 보충.",
+        materials_used: "진성골드(유박)",
+        input_amount: "500kg",
+        labor_count: 2,
+        weather: "맑음",
+        pest_disease_tags: [],
+        greenhouse_id: "A동 유자원",
+        machinery_log: { mower_hours: 0 },
+        created_at: new Date().toISOString(),
+        images: ["data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27300%27%20height%3D%27200%27%20viewBox%3D%270%200%20300%20200%27%3E%3Crect%20fill%3D%27%23065F46%27%20width%3D%27300%27%20height%3D%27200%27%2F%3E%3Ctext%20fill%3D%27%23FCD34D%27%20font-family%3D%27sans-serif%27%20font-size%3D%2714%27%20font-weight%3D%27bold%27%20x%3D%2720%27%20y%3D%27110%27%3E%EC%8B%9C%EB%B9%84%20%EC%9E%91%EC%97%85%20%ED%98%84%EC%9E%A5%20%EC%82%AC%EC%A7%84%3C%2Ftext%3E%3C%2Fsvg%3E"]
+      },
+      {
+        id: 2,
+        date: "2026-06-12",
+        business_type: "ORGANIC_YUJA",
+        crop_name: "유자",
+        crop_variety: "일반유자",
+        growth_stage: "과실비대기",
+        nursery_stage: "",
+        task_category: "T04",
+        task_detail: "장마철 대비 깍지벌레 예방 목적 황토유황 친환경 약제 방제 진행.",
+        materials_used: "황토유황",
+        input_amount: "40L",
+        labor_count: 1,
+        weather: "흐림",
+        pest_disease_tags: ["P01"],
+        greenhouse_id: "B동 유자원",
+        machinery_log: { mower_hours: 2 },
+        created_at: new Date().toISOString(),
+        images: ["data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27300%27%20height%3D%27200%27%20viewBox%3D%270%200%20300%20200%27%3E%3Crect%20fill%3D%27%231E293B%27%20width%3D%27300%27%20height%3D%27200%27%2F%3E%3Ctext%20fill%3D%27%2338BDF8%27%20font-family%3D%27sans-serif%27%20font-size%3D%2714%27%20font-weight%3D%27bold%27%20x%3D%2720%27%20y%3D%27110%27%3E%EB%B0%A9%EC%A0%9C%20%EC%9E%91%EC%97%85%20%EB%B0%8F%20%EA%B0%9C%EB%B0%9C%20%EB%AA%A8%EB%8D%B8%3C%2Ftext%3E%3C%2Fsvg%3E"]
+      },
+      {
+        id: 3,
+        date: "2026-06-15",
+        business_type: "NURSERY",
+        crop_name: "탱자(대목)",
+        crop_variety: "실생탱자",
+        growth_stage: "",
+        nursery_stage: "2년차",
+        task_category: "T01",
+        task_detail: "묘목장 2년차 탱자나무 전정 작업 진행 및 묘목 상태 점검.",
+        materials_used: "",
+        input_amount: "",
+        labor_count: 1,
+        weather: "맑음",
+        pest_disease_tags: [],
+        greenhouse_id: "제2 묘목장",
+        machinery_log: { mower_hours: 0 },
+        created_at: new Date().toISOString(),
+        images: ["data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27300%27%20height%3D%27200%27%20viewBox%3D%270%200%20300%20200%27%3E%3Crect%20fill%3D%27%23065F46%27%20width%3D%27300%27%20height%3D%27200%27%2F%3E%3Ctext%20fill%3D%27%23FCD34D%27%20font-family%3D%27sans-serif%27%20font-size%3D%2714%27%20font-weight%3D%27bold%27%20x%3D%2720%27%20y%3D%27110%27%3E%EB%AC%98%EB%AA%A9%20%EC%A0%84%EC%A0%95%20%ED%98%84%EC%9E%A5%3C%2Ftext%3E%3C%2Fsvg%3E"]
+      }
+    ];
+
+    // Local Storage logic
+    let farmingLogs = [];
+    try {
+      const stored = localStorage.getItem('farming_logs');
+      if (stored) {
+        farmingLogs = JSON.parse(stored);
+      } else {
+        farmingLogs = [...INITIAL_LOGS];
+        localStorage.setItem('farming_logs', JSON.stringify(farmingLogs));
+      }
+    } catch (e) {
+      console.error("Local storage error:", e);
+      farmingLogs = [...INITIAL_LOGS];
+    }
+
+    // Wizard states
+    let currentStep = 0;
+    const TOTAL_STEPS = 13;
+    let sidebarOpen = false;
+
+    // Form temporary states for worker wizard
+    let wDate = new Date().toISOString().split('T')[0];
+    let wBusinessType = "ORGANIC_YUJA";
+    let wCropName = "유자";
+    let wCropVariety = "일반유자";
+    let wStage = "과실비대기";
+    let wTaskCategory = "T01";
+    let wMaterials = "";
+    let wAmount = "자재 없음";
+    let wLabor = 1;
+    let wWeather = "맑음";
+    let wPestTags = [];
+    let wImages = [];
+    let wTaskDetail = "";
+
+    // Pest wizard navigations
+    let currentPestNavIndex = 0;
+    let isRecording = false;
+
+    // Charts references
+    let laborChart = null;
+    let sensorChart = null;
+    const sensorData = { labels: [], temp: [], humi: [], soil: [] };
+
+    // Function to switch view
+    function switchView(view) {
+      const viewWorker = document.getElementById('view-worker');
+      const viewAdmin = document.getElementById('view-admin');
+      const btnToWorker = document.getElementById('btn-to-worker');
+      const btnToAdmin = document.getElementById('btn-to-admin');
+
+      if (view === 'worker') {
+        viewWorker.classList.remove('hidden');
+        viewAdmin.classList.add('hidden');
+        
+        btnToWorker.className = "px-4 py-2 rounded-xl text-xs font-extrabold flex items-center space-x-1.5 transition-all duration-300 bg-white text-[#3182F6] shadow-sm";
+        btnToAdmin.className = "px-4 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition-all duration-300 text-[#4E5968] hover:text-[#191F28]";
+        updateWizardUI();
+      } else {
+        viewWorker.classList.add('hidden');
+        viewAdmin.classList.remove('hidden');
+        
+        btnToWorker.className = "px-4 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition-all duration-300 text-[#4E5968] hover:text-[#191F28]";
+        btnToAdmin.className = "px-4 py-2 rounded-xl text-xs font-extrabold flex items-center space-x-1.5 transition-all duration-300 bg-white text-[#3182F6] shadow-sm";
+        
+        // Refresh charts on switch
+        setTimeout(() => {
+          if (laborChart) laborChart.update();
+          if (sensorChart) sensorChart.update();
+        }, 100);
+      }
+    }
+
+    function jumpToStep(stepIdx) {
+      if (stepIdx === 7 && !wMaterials) {
+        showToast("자재 선택 필요", "투입 자재가 '자재 없음'인 경우 수량을 선택할 수 없습니다.");
+        return;
+      }
+      currentStep = stepIdx;
+      updateWizardUI();
+      if (sidebarOpen) {
+        toggleSidebar();
+      }
+    }
+
+    function test() {
+      // Dummy to prevent syntax break
+    }
+
+
+    function updateWizardUI() {
+      const titleEl = document.getElementById('wizard-step-title');
+      const fractionEl = document.getElementById('wizard-step-fraction');
+      const barEl = document.getElementById('wizard-progress-bar');
+      const instructionEl = document.getElementById('wizard-instruction');
+      const displayEl = document.getElementById('wizard-value-display');
+      const subDisplayEl = document.getElementById('wizard-sub-display');
+      const iconEl = document.getElementById('wizard-icon-container');
+      const extraEl = document.getElementById('wizard-extra-container');
+      
+      const leftBtn = document.getElementById('btn-wizard-left');
+      const leftText = document.getElementById('btn-wizard-left-text');
+      const centerBtn = document.getElementById('btn-wizard-center');
+      const centerText = document.getElementById('btn-wizard-center-text');
+      const rightBtn = document.getElementById('btn-wizard-right');
+      const rightText = document.getElementById('btn-wizard-right-text');
+
+      // 1?④퀎 ?좎쭨 ?좏깮 ?④퀎???뚯쓽 ?밸퀎??醫뚯슦 2而щ읆 猷곕젢 ?덉씠?꾩썐 泥섎━
+      const centralDisplayEl = displayEl ? displayEl.parentElement.parentElement : null;
+      const horizCont = document.getElementById('wizard-horizontal-items-container');
+      
+      // Hide horizontal container for all steps
+      if (horizCont) {
+        horizCont.parentElement.classList.add('hidden');
+      }
+      if (centralDisplayEl) {
+        Array.from(centralDisplayEl.children).forEach(child => {
+          if (child.id !== 'wizard-extra-container') {
+            child.classList.add('hidden');
+          }
+        });
+      }
+      
+      extraEl.classList.remove('hidden');
+      extraEl.className = "w-full flex items-center justify-between py-2 h-full min-h-[220px]";
+
+      // Handle all steps in 2-column format inside extraEl
+      let currentIcon = "calendar";
+      let currentIconColor = "text-amber-500";
+      
+      switch (currentStep) {
+        case 0: // Date Selector
+          const datesList = [];
+          const centerDate = new Date(wDate);
+          for (let i = -3; i <= 3; i++) {
+            const d = new Date(centerDate);
+            d.setDate(d.getDate() + i);
+            datesList.push({ id: d.toISOString().split('T')[0], name: d.toISOString().split('T')[0] });
+          }
+          extraEl.innerHTML = renderVerticalRoulette(
+            datesList, wDate, "selectDate", "calendar", "text-amber-500",
+            "오늘의 작업 날짜가 맞나요?", wDate, "좌우 버튼으로 날짜를 변경하세요"
+          );
+          
+          if (titleEl) titleEl.textContent = "1단계: 작업 쟅력";
+          if (leftText) leftText.textContent = "하루 전";
+          if (centerText) centerText.textContent = "날짜 선택 완료";
+          if (rightText) rightText.textContent = "하루 뒤";
+          break;
+
+        case 1: // Business Type
+          const bTypes = [
+            { id: "ORGANIC_YUJA", name: "유기농 유자" },
+            { id: "NURSERY", name: "유자 모목" }
+          ];
+          currentIcon = wBusinessType === "ORGANIC_YUJA" ? "citrus" : "sprout";
+          currentIconColor = "text-emerald-400";
+          extraEl.innerHTML = renderVerticalRoulette(
+            bTypes, wBusinessType, "selectBusinessType", currentIcon, currentIconColor,
+            "어느 사업 쟅력인가요?",
+            wBusinessType === "ORGANIC_YUJA" ? "유기농 유자" : "유자 모목",
+            "이전/다음 버튼으로 선택하세요"
+          );
+          
+          if (titleEl) titleEl.textContent = "2단계: 사업 부문";
+          if (leftText) leftText.textContent = "모목 부문";
+          if (centerText) centerText.textContent = "부문 확정";
+          if (rightText) rightText.textContent = "유기농 유자";
+          break;
+
+        case 2: // Crop Name
+          const crops = CROP_OPTIONS.map(c => ({ id: c, name: c }));
+          extraEl.innerHTML = renderVerticalRoulette(
+            crops, wCropName, "selectCropName", "leaf", "text-emerald-500",
+            "대상 품목을 선택하십시오", wCropName, "이전/다음 버튼으로 선택하세요"
+          );
+          
+          if (titleEl) titleEl.textContent = "3단계: 작물 품목";
+          if (leftText) leftText.textContent = "이전 품목";
+          if (centerText) centerText.textContent = "품목 선택 완료";
+          if (rightText) rightText.textContent = "다음 품목";
+          break;
+
+        case 3: // Crop Variety
+          const varieties = (MOCK_CROPS_VARIETY[wCropName] || []).map(v => ({ id: v, name: v }));
+          extraEl.innerHTML = renderVerticalRoulette(
+            varieties, wCropVariety, "selectCropVariety", "citrus", "text-amber-400",
+            "[" + wCropName + "]의 세부 품종을 골라주세요", wCropVariety || "-",
+            "이전/다음 버튼으로 선택하세요"
+          );
+          
+          if (titleEl) titleEl.textContent = "4단계: 작물 품종";
+          if (leftText) leftText.textContent = "이전 품종";
+          if (centerText) centerText.textContent = "품종 선택 완료";
+          if (rightText) rightText.textContent = "다음 품종";
+          break;
+
+        case 4: // Growth Stage / Nursery Stage
+          const stageList = wBusinessType === 'NURSERY' ? NURSERY_STAGE_OPTIONS : GROWTH_STAGE_OPTIONS;
+          const stages = stageList.map(s => ({ id: s, name: s }));
+          currentIcon = wBusinessType === "NURSERY" ? "sprout" : "activity";
+          extraEl.innerHTML = renderVerticalRoulette(
+            stages, wStage, "selectStage", currentIcon, "text-brand-yellow",
+            wBusinessType === "NURSERY" ? "모목 연차를 선택하세요" : "현재 생육 단계는 어떻습니까?",
+            wStage, "이전/다음 버튼으로 선택하세요"
+          );
+          
+          if (titleEl) titleEl.textContent = wBusinessType === "NURSERY" ? "5단계: 모목 연차" : "5단계: 생육 단계";
+          if (leftText) leftText.textContent = "이전 단계";
+          if (centerText) centerText.textContent = "단계 선택 완료";
+          if (rightText) rightText.textContent = "다음 단계";
+          break;
+
+        case 5: // Task Category
+          const tasks = TASK_CATEGORIES.map(t => ({ id: t.id, name: t.name }));
+          const tInfo = TASK_CATEGORIES.find(t => t.id === wTaskCategory) || { name: wTaskCategory, icon: "scissors" };
+          extraEl.innerHTML = renderVerticalRoulette(
+            tasks, wTaskCategory, "selectTaskCategory", tInfo.icon, "text-brand-yellow",
+            "오늘 진행한 작업 유형을 선택하세요", tInfo.name,
+            "이전/다음 버튼으로 선택하세요"
+          );
+          
+          if (titleEl) titleEl.textContent = "6단계: 작업 유형";
+          if (leftText) leftText.textContent = "이전 작업";
+          if (centerText) centerText.textContent = "작업 선택 완료";
+          if (rightText) rightText.textContent = "다음 작업";
+          break;
+
+        case 6: // Materials
+          const mats = MATERIALS_OPTIONS.map(m => ({ id: m === '자재 없음' ? '' : m, name: m }));
+          extraEl.innerHTML = renderVerticalRoulette(
+            mats, wMaterials, "selectMaterials", "package", "text-emerald-400",
+            "사용한 친환경 자재를 선택하세요", wMaterials ? wMaterials : "자재 투입 없음",
+            "이전/다음 버튼으로 선택하세요"
+          );
+          
+          if (titleEl) titleEl.textContent = "7단계: 투입 자재";
+          if (leftText) leftText.textContent = "이전 자재";
+          if (centerText) centerText.textContent = "자재 선택 완료";
+          if (rightText) rightText.textContent = "다음 자재";
+          break;
+
+        case 7: // Amount
+          const amounts = AMOUNT_OPTIONS.map(a => ({ id: a, name: a }));
+          extraEl.innerHTML = renderVerticalRoulette(
+            amounts, wAmount, "selectAmount", "scaling", "text-amber-400",
+            "[" + (wMaterials || "자재") + "]의 투입량을 선택하세요", wAmount,
+            "이전/다음 버튼으로 선택하세요"
+          );
+          
+          if (titleEl) titleEl.textContent = "8단계: 자재 투입량";
+          if (leftText) leftText.textContent = "양 줄이기";
+          if (centerText) centerText.textContent = "투입량 확정";
+          if (rightText) rightText.textContent = "양 늘재기";
+          break;
+
+        case 8: // Labor
+          const labors = Array.from({ length: 10 }, (_, i) => ({ id: String(i + 1), name: (i + 1) + "명" }));
+          extraEl.innerHTML = renderVerticalRoulette(
+            labors, String(wLabor), "selectLabor", "users", "text-blue-400",
+            "투입된 작업 인원을 선택하세요", wLabor + "명",
+            "이전/다음 버튼으로 선택하세요"
+          );
+          
+          if (titleEl) titleEl.textContent = "9단계: 투입 노동력";
+          if (leftText) leftText.textContent = "1명 빼기";
+          if (centerText) centerText.textContent = "인원 확정";
+          if (rightText) rightText.textContent = "1명 더하기";
+          break;
+
+        case 9: // Weather
+          const weathers = WEATHER_OPTIONS.map(w => ({ id: w, name: w }));
+          extraEl.innerHTML = renderVerticalRoulette(
+            weathers, wWeather, "selectWeather", "cloud-sun", "text-orange-400",
+            "오늘 날씨는 어떻습니까?", wWeather,
+            "이전/다음 버튼으로 선택하세요"
+          );
+          
+          if (titleEl) titleEl.textContent = "10단계: 오늘 날씨";
+          if (leftText) leftText.textContent = "이전 날씨";
+          if (centerText) centerText.textContent = "날씨 확정";
+          if (rightText) rightText.textContent = "다음 날씨";
+          break;
+
+        case 10: // Pest
+          const pests = PEST_DISEASE_TAGS.map(p => ({ id: p.id, name: p.name }));
+          const selectedLabels = wPestTags.map(tagId => {
+            const tagObj = PEST_DISEASE_TAGS.find(p => p.id === tagId);
+            return tagObj ? tagObj.name : tagId;
+          }).join(", ") || "감지 없음";
+          
+          extraEl.innerHTML = renderVerticalRoulette(
+            pests, "", "selectPest", "bug", "text-rose-500",
+            "병해충 감지 상태를 선택하세요 (다중선택)", selectedLabels,
+            "큼릭 시 태그가 추가/제거됩니다", true, wPestTags
+          );
+          
+          if (titleEl) titleEl.textContent = "11단계: 병해충 감지";
+          if (leftText) leftText.textContent = "이전 병해충";
+          if (centerText) centerText.textContent = "태그 확정/반전";
+          if (rightText) rightText.textContent = "사짅 등록으로";
+          break;
+
+        case 11: // Photos
+          // Left: Upload button and Thumbnails
+          let photoListHtml = '<div class="flex flex-col space-y-3.5 text-center w-[45%] border-r border-[#E5E8EB] pr-4 justify-center h-full select-none">';
+          photoListHtml += '<button type="button" onclick="document.getElementById(\'w-files\').click();" class="py-3 bg-[#E8F3FF] hover:bg-[#D4E8FF] text-[#3182F6] rounded-xl text-[11px] font-black border-none transition active:scale-95 flex items-center justify-center space-x-1"><i data-lucide="camera" class="w-3.5 h-3.5"></i><span>사짅 추가하기</span></button>';
+          
+          // Thumbnails scroll wrapper
+          photoListHtml += '<div class="flex space-x-1.5 overflow-x-auto no-scrollbar py-1 whitespace-nowrap min-h-[50px] w-full items-center justify-center">';
+          if (wImages.length > 0) {
+            wImages.forEach((img, idx) => {
+              photoListHtml += '<div class="relative w-10 h-10 rounded-[8px] overflow-hidden border border-[#E5E8EB] flex-shrink-0"><img src="' + img + '" class="w-full h-full object-cover"><button type="button" onclick="removeImage(' + idx + ')" class="absolute top-0 right-0 w-3.5 h-3.5 bg-slate-950/80 rounded-full flex items-center justify-center text-rose-500 border border-slate-800"><i data-lucide="x" class="w-2.5 h-2.5"></i></button></div>';
+            });
+          } else {
+            photoListHtml += '<span class="text-[10px] text-slate-400 font-bold">등록된 사짅 없음</span>';
+          }
+          photoListHtml += '</div></div>';
+
+          // Right: Status
+          const photoRightHtml = '<div class="flex flex-col items-center justify-center text-center w-[55%] pl-4 space-y-3.5">' +
+            '<div class="w-16 h-16 rounded-[22px] bg-[#E8F3FF] flex items-center justify-center text-[#3182F6] shadow-sm mb-1">' +
+              '<i data-lucide="camera" class="w-8 h-8 stroke-[2.5] text-emerald-400"></i>' +
+            '</div>' +
+            '<div class="space-y-1">' +
+              '<p class="text-[11px] text-[#8B95A1] font-bold">현장 사짅을 등록해 주세요</p>' +
+              '<h2 class="text-2xl font-black text-[#191F28] tracking-tight leading-snug">사짅 ' + wImages.length + '장</h2>' +
+              '<p class="text-[10px] text-[#3182F6] font-bold">사짅 선택 후 다음으로 이동하세요</p>' +
+            '</div>' +
+          '</div>';
+
+          extraEl.innerHTML = photoListHtml + photoRightHtml;
+          lucide.createIcons();
+
+          if (titleEl) titleEl.textContent = "12단계: 현장 사짅";
+          if (leftText) leftText.textContent = "이전 병해충";
+          if (centerText) centerText.textContent = "사짅 선택 (PC/ALBUM)";
+          if (rightText) rightText.textContent = "음성 기록으로";
+          break;
+
+        case 12: // Voice STT
+          // Left: Recording triggers & Output text block
+          let voiceLeftHtml = '<div class="flex flex-col space-y-2.5 text-center w-[45%] border-r border-[#E5E8EB] pr-4 justify-center h-full select-none">';
+          voiceLeftHtml += '<button type="button" onclick="triggerSTT()" class="py-3 bg-[#FFF9E6] hover:bg-[#FFF3CD] text-[#D97706] rounded-xl text-[11px] font-black border-none transition active:scale-95 flex items-center justify-center space-x-1"><i data-lucide="mic" class="w-3.5 h-3.5"></i><span>' + (isRecording ? "녹음 줝..." : "목소리 기록") + '</span></button>';
+          
+          if (isRecording) {
+            voiceLeftHtml += '<div class="bg-[#E8F3FF] rounded-[12px] p-2 flex items-center justify-center space-x-1.5 min-h-[40px]"><div class="w-1.5 h-5 bg-[#3182F6] rounded-full wave-bar"></div><div class="w-1.5 h-5 bg-[#3182F6] rounded-full wave-bar"></div><div class="w-1.5 h-5 bg-[#3182F6] rounded-full wave-bar"></div><span class="text-[9px] text-[#3182F6] font-bold">듣고 있어요...</span></div>';
+          } else {
+            voiceLeftHtml += '<div class="text-[9px] border border-slate-100 p-2 rounded-xl text-slate-500 font-semibold bg-slate-50/50 max-h-[80px] overflow-y-auto leading-relaxed text-left line-clamp-3" title="' + (wTaskDetail || "모의 음성 데이터 없음") + '">' + (wTaskDetail || "목소리로 남긴 일지가 여기에 표시됩니다.") + '</div>';
+          }
+          voiceLeftHtml += '</div>';
+
+          // Right: Status
+          const voiceRightHtml = '<div class="flex flex-col items-center justify-center text-center w-[55%] pl-4 space-y-3.5">' +
+            '<div class="w-16 h-16 rounded-[22px] bg-[#FFF9E6] flex items-center justify-center text-amber-500 shadow-sm mb-1">' +
+              '<i data-lucide="mic" class="w-8 h-8 stroke-[2.5]"></i>' +
+            '</div>' +
+            '<div class="space-y-1">' +
+              '<p class="text-[11px] text-[#8B95A1] font-bold">오늘 작업에 대해 들려주세요</p>' +
+              '<h2 class="text-2xl font-black text-[#191F28] tracking-tight leading-snug">' + (isRecording ? "듣는 중" : "녹음 대기") + '</h2>' +
+              '<p class="text-[10px] text-[#3182F6] font-bold">마이크 버튼을 누르고 말하세요</p>' +
+            '</div>' +
+          '</div>';
+
+          extraEl.innerHTML = voiceLeftHtml + voiceRightHtml;
+          lucide.createIcons();
+
+          if (titleEl) titleEl.textContent = "13단계: 목소리 일지";
+          if (leftText) leftText.textContent = "이전 사진";
+          if (centerText) centerText.textContent = "음성 녹음 시작";
+          if (rightText) rightText.textContent = "전송 및 저장";
+          break;
+      }
+
+      // Update progress bar
+      if (barEl) {
+        const progressPercent = ((currentStep + 1) / TOTAL_STEPS) * 100;
+        barEl.style.width = `${progressPercent}%`;
+      }
+      if (fractionEl) {
+        fractionEl.textContent = `${currentStep + 1} / ${TOTAL_STEPS}`;
+      }
+
+      // Prevent subsequent horizontal container rendering and display settings from overwriting this UI
+      return;
+      
+      // ----------------------------------------------------
+      // Left Steps List Generation
+      // ----------------------------------------------------
+      const stepsListEl = document.getElementById('wizard-steps-list-container');
+      const stepNames = [
+        "1. 작업 일자", "2. 사업 부문", "3. 작물 품목", "4. 작물 품종",
+        "5. 생육 단계", "6. 작업 유형", "7. 투입 자재", "8. 자재 투입량",
+        "9. 투입 인원", "10. 오늘 날씨", "11. 병해충 감지", "12. 현장 사진", "13. 목소리 일지"
+      ];
+      if (wBusinessType === 'NURSERY') {
+        stepNames[4] = "5. 묘목 연차";
+      }
+
+      stepsListEl.innerHTML = '';
+      stepNames.forEach((name, idx) => {
+        const isActive = currentStep === idx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => jumpToStep(idx);
+        
+        let statusStyle = "text-slate-400 hover:text-white border-transparent";
+        if (isActive) {
+          statusStyle = "bg-amber-500/10 text-brand-yellow font-bold border-brand-yellow/30 shadow-inner";
+        }
+        
+        btn.className = `w-full text-left py-2 px-2 rounded-xl border text-[9px] transition-all flex items-center justify-between focus:outline-none ${statusStyle}`;
+        
+        let checkIcon = '';
+        if (idx < currentStep) {
+          checkIcon = `<i data-lucide="check" class="w-2.5 h-2.5 text-emerald-400 stroke-[3]"></i>`;
+        }
+        
+        btn.innerHTML = `<span class="truncate pr-1">${name}</span>${checkIcon}`;
+        stepsListEl.appendChild(btn);
+      });
+      
+      // Auto Scroll active step
+      const activeBtn = stepsListEl.children[currentStep];
+      if (activeBtn) {
+        stepsListEl.scrollTo({
+          top: activeBtn.offsetTop - stepsListEl.offsetTop - 50,
+          behavior: 'smooth'
+        });
+      }
+
+      // ----------------------------------------------------
+      // Horizontal Scroll Options view (Upper Carousel)
+      // ----------------------------------------------------
+      const horizontalContainer = document.getElementById('wizard-horizontal-items-container');
+      const scrollInstructionEl = document.getElementById('wizard-scroll-instruction');
+      horizontalContainer.innerHTML = '';
+      
+      let options = [];
+      let currentVal = '';
+      let onSelectOption = null;
+
+      switch (currentStep) {
+        case 0: // Date list centering on wDate
+          const centerDate = new Date(wDate);
+          for (let i = -3; i <= 3; i++) {
+            const d = new Date(centerDate);
+            d.setDate(d.getDate() + i);
+            const dStr = d.toISOString().split('T')[0];
+            options.push({ id: dStr, name: dStr === new Date().toISOString().split('T')[0] ? '오늘' : dStr.substring(5) });
+          }
+          currentVal = wDate;
+          onSelectOption = (val) => { wDate = val; };
+          break;
+        case 1: // Business Type
+          options = BUSINESS_OPTIONS.map(o => ({ id: o.id, name: o.name }));
+          currentVal = wBusinessType;
+          onSelectOption = (val) => { 
+            wBusinessType = val;
+            wCropName = '유자';
+            updateVarietiesOptions();
+            wStage = wBusinessType === 'NURSERY' ? NURSERY_STAGE_OPTIONS[0] : GROWTH_STAGE_OPTIONS[2];
+          };
+          break;
+        case 2: // Crop Name
+          options = CROP_OPTIONS.map(c => ({ id: c, name: c }));
+          currentVal = wCropName;
+          onSelectOption = (val) => {
+            wCropName = val;
+            updateVarietiesOptions();
+          };
+          break;
+        case 3: // Crop Variety
+          options = (MOCK_CROPS_VARIETY[wCropName] || []).map(v => ({ id: v, name: v }));
+          currentVal = wCropVariety;
+          onSelectOption = (val) => { wCropVariety = val; };
+          break;
+        case 4: // Stage
+          const stageList = wBusinessType === 'NURSERY' ? NURSERY_STAGE_OPTIONS : GROWTH_STAGE_OPTIONS;
+          options = stageList.map(s => ({ id: s, name: s }));
+          currentVal = wStage;
+          onSelectOption = (val) => { wStage = val; };
+          break;
+        case 5: // Task Category
+          options = TASK_CATEGORIES.map(t => ({ id: t.id, name: t.name }));
+          currentVal = wTaskCategory;
+          onSelectOption = (val) => { wTaskCategory = val; };
+          break;
+        case 6: // Materials
+          options = MATERIALS_OPTIONS.map(m => ({ id: m === '자재 없음' ? '' : m, name: m }));
+          currentVal = wMaterials;
+          onSelectOption = (val) => {
+            wMaterials = val;
+            wAmount = wMaterials ? AMOUNT_OPTIONS[2] : '자재 없음';
+          };
+          break;
+        case 7: // Amount
+          options = AMOUNT_OPTIONS.map(a => ({ id: a, name: a }));
+          currentVal = wAmount;
+          onSelectOption = (val) => { wAmount = val; };
+          break;
+        case 8: // Labor
+          options = Array.from({ length: 8 }, (_, i) => ({ id: i + 1, name: `${i + 1}명` }));
+          currentVal = wLabor;
+          onSelectOption = (val) => { wLabor = parseInt(val); };
+          break;
+        case 9: // Weather
+          options = WEATHER_OPTIONS.map(w => ({ id: w, name: w }));
+          currentVal = wWeather;
+          onSelectOption = (val) => { wWeather = val; };
+          break;
+        case 10: // Pest
+          options = PEST_DISEASE_TAGS.map(p => ({ id: p.id, name: p.name, isMulti: true }));
+          break;
+      }
+
+      if (currentStep >= 11) {
+        horizontalContainer.parentElement.classList.add('hidden');
+      } else {
+        horizontalContainer.parentElement.classList.remove('hidden');
+        scrollInstructionEl.textContent = currentStep === 10 
+          ? "병해충 감지 상태를 지정하세요 (다중선택)"
+          : "세부 옵션을 슬라이드하여 선택하세요";
+
+        options.forEach(opt => {
+          const isSelected = opt.isMulti 
+            ? wPestTags.includes(opt.id)
+            : opt.id === currentVal;
+
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.onclick = () => {
+            if (opt.isMulti) {
+              const index = wPestTags.indexOf(opt.id);
+              if (index > -1) {
+                wPestTags.splice(index, 1);
+              } else {
+                wPestTags.push(opt.id);
+              }
+            } else {
+              onSelectOption(opt.id);
+            }
+            updateWizardUI();
+          };
+
+          let activeStyle = "bg-slate-950/60 text-slate-400 border-slate-805 hover:text-slate-200";
+          if (isSelected) {
+            activeStyle = opt.isMulti
+              ? "bg-rose-500/10 text-rose-400 border-rose-500/40 font-bold"
+              : "bg-brand-yellow/10 text-brand-yellow border-brand-yellow/40 font-bold";
+          }
+
+          pill.className = `px-3.5 py-1.5 rounded-full border text-[10px] transition-all focus:outline-none ${activeStyle}`;
+          pill.textContent = opt.name;
+          horizontalContainer.appendChild(pill);
+        });
+
+        // Focus selected option scroll
+        const activePillIndex = currentStep === 10
+          ? currentPestNavIndex
+          : options.findIndex(o => o.id === currentVal);
+        
+        if (activePillIndex > -1) {
+          const activePill = horizontalContainer.children[activePillIndex];
+          if (activePill) {
+            horizontalContainer.scrollTo({
+              left: activePill.offsetLeft - horizontalContainer.offsetLeft - 30,
+              behavior: 'smooth'
+            });
+          }
+        }
+      }
+
+      // Set progress bar width
+      const progressPercent = ((currentStep + 1) / TOTAL_STEPS) * 100;
+      barEl.style.width = `${progressPercent}%`;
+      fractionEl.textContent = `${currentStep + 1} / ${TOTAL_STEPS}`;
+
+      // Reset extra container
+      extraEl.innerHTML = '';
+      extraEl.classList.add('hidden');
+
+      switch (currentStep) {
+        case 0: // Date Select
+          titleEl.textContent = "1단계: 작업 일자";
+          iconEl.innerHTML = `<i data-lucide="calendar" class="w-10 h-10"></i>`;
+          instructionEl.textContent = "오늘의 작업 날짜가 맞나요?";
+          displayEl.textContent = wDate;
+          subDisplayEl.textContent = "좌우 버튼으로 날짜를 변경하세요";
+          
+          leftText.textContent = "하루 전";
+          centerText.textContent = "날짜 선택 완료";
+          rightText.textContent = "하루 뒤";
+          break;
+
+        case 1: // Business Type
+          titleEl.textContent = "2단계: 사업 부문";
+          const currentBType = BUSINESS_OPTIONS.find(o => o.id === wBusinessType);
+          iconEl.innerHTML = `<i data-lucide="${currentBType.icon}" class="w-10 h-10"></i>`;
+          instructionEl.textContent = "어느 사업 일지인가요?";
+          displayEl.textContent = currentBType.name;
+          subDisplayEl.textContent = "";
+          
+          leftText.textContent = "묘목 부문";
+          centerText.textContent = "부문 확정";
+          rightText.textContent = "유기농 유자";
+          break;
+
+        case 2: // Crop Name
+          titleEl.textContent = "3단계: 작물 품목";
+          iconEl.innerHTML = `<i data-lucide="leaf" class="w-10 h-10"></i>`;
+          instructionEl.textContent = "대상 품목을 선택하십시오";
+          displayEl.textContent = wCropName;
+          subDisplayEl.textContent = "";
+
+          leftText.textContent = "이전 품목";
+          centerText.textContent = "품목 선택 완료";
+          rightText.textContent = "다음 품목";
+          break;
+
+        case 3: // Crop Variety
+          titleEl.textContent = "4단계: 작물 품종";
+          iconEl.innerHTML = `<i data-lucide="citrus" class="w-10 h-10"></i>`;
+          instructionEl.textContent = `[${wCropName}]의 세부 품종을 골라주세요`;
+          displayEl.textContent = wCropVariety;
+          subDisplayEl.textContent = "";
+
+          leftText.textContent = "이전 품종";
+          centerText.textContent = "품종 선택 완료";
+          rightText.textContent = "다음 품종";
+          break;
+
+        case 4: // Growth Stage / Nursery Stage
+          if (wBusinessType === 'NURSERY') {
+            titleEl.textContent = "5단계: 묘목 연차";
+            iconEl.innerHTML = `<i data-lucide="sprout" class="w-10 h-10"></i>`;
+            instructionEl.textContent = "몇 년차 묘목장인가요?";
+            displayEl.textContent = wStage;
+          } else {
+            titleEl.textContent = "5단계: 생육 단계";
+            iconEl.innerHTML = `<i data-lucide="activity" class="w-10 h-10"></i>`;
+            instructionEl.textContent = "현재 유자나무의 생육 상태는?";
+            displayEl.textContent = wStage;
+          }
+          subDisplayEl.textContent = "";
+
+          leftText.textContent = "이전 단계";
+          centerText.textContent = "단계 선택 완료";
+          rightText.textContent = "다음 단계";
+          break;
+
+        case 5: // Task Category
+          titleEl.textContent = "6단계: 작업 카테고리";
+          const taskInfo = TASK_CATEGORIES.find(t => t.id === wTaskCategory);
+          iconEl.innerHTML = `<i data-lucide="${taskInfo.icon}" class="w-10 h-10"></i>`;
+          instructionEl.textContent = "오늘 하신 농작업은?";
+          displayEl.textContent = taskInfo.name;
+          subDisplayEl.textContent = `코드: ${taskInfo.id}`;
+
+          leftText.textContent = "이전 작업";
+          centerText.textContent = "작업 선택 완료";
+          rightText.textContent = "다음 작업";
+          break;
+
+        case 6: // Materials Used
+          titleEl.textContent = "7단계: 친환경 투입 자재";
+          iconEl.innerHTML = `<i data-lucide="package" class="w-10 h-10"></i>`;
+          instructionEl.textContent = "사용한 자재를 골라주세요";
+          displayEl.textContent = wMaterials ? wMaterials : "자재 투입 없음";
+          subDisplayEl.textContent = "";
+
+          leftText.textContent = "이전 자재";
+          centerText.textContent = "자재 선택 완료";
+          rightText.textContent = "다음 자재";
+          break;
+
+        case 7: // Input Amount
+          titleEl.textContent = "8단계: 자재 투입량";
+          iconEl.innerHTML = `<i data-lucide="scaling" class="w-10 h-10"></i>`;
+          instructionEl.textContent = `[${wMaterials}]의 투입량은 얼마입니까?`;
+          displayEl.textContent = wAmount;
+          subDisplayEl.textContent = "";
+
+          leftText.textContent = "양 줄이기";
+          centerText.textContent = "투입량 확정";
+          rightText.textContent = "양 늘리기";
+          break;
+
+        case 8: // Labor Count
+          titleEl.textContent = "9단계: 투입 노동력";
+          iconEl.innerHTML = `<i data-lucide="users" class="w-10 h-10"></i>`;
+          instructionEl.textContent = "몇 명이서 함께 작업하셨습니까?";
+          displayEl.textContent = `${wLabor} 명`;
+          subDisplayEl.textContent = "";
+
+          leftText.textContent = "1명 빼기";
+          centerText.textContent = "인원 선택 완료";
+          rightText.textContent = "1명 더하기";
+          break;
+
+        case 9: // Weather
+          titleEl.textContent = "10단계: 오늘 날씨";
+          iconEl.innerHTML = `<i data-lucide="cloud-sun" class="w-10 h-10"></i>`;
+          instructionEl.textContent = "오늘 하늘의 날씨는 어떤가요?";
+          displayEl.textContent = wWeather;
+          subDisplayEl.textContent = "";
+
+          leftText.textContent = "다른 날씨";
+          centerText.textContent = "날씨 완료";
+          rightText.textContent = "다른 날씨";
+          break;
+
+        case 10: // Pest & Disease Tags (Interactive multiple selector step)
+          titleEl.textContent = "11단계: 병해충 감지";
+          const currentPest = PEST_DISEASE_TAGS[currentPestNavIndex];
+          const isDetected = wPestTags.includes(currentPest.id);
+          iconEl.innerHTML = `<i data-lucide="bug" class="w-10 h-10 text-rose-400"></i>`;
+          instructionEl.textContent = `[${currentPestNavIndex + 1} / 6] 감지 여부를 알려주세요`;
+          displayEl.textContent = `${currentPest.name} (${currentPest.id})`;
+          
+          subDisplayEl.innerHTML = isDetected 
+            ? `<span class="px-3 py-1 bg-rose-500/10 text-rose-400 rounded-full font-bold border border-rose-500/20">🚨 발견됨</span>`
+            : `<span class="px-3 py-1 bg-slate-800 text-slate-400 rounded-full">정상 (발견 안 됨)</span>`;
+
+          leftText.textContent = "다른 병해충";
+          centerText.textContent = isDetected ? "발견 취소 🔄" : "발견 등록 🔄";
+          rightText.textContent = "다음 (완료) ▶";
+          break;
+
+        case 11: // Image Upload
+          titleEl.textContent = "12단계: 현장 사진 첨부";
+          iconEl.innerHTML = `<i data-lucide="camera" class="w-10 h-10"></i>`;
+          instructionEl.textContent = "스마트폰 카메라로 사진을 찍어보세요";
+          displayEl.textContent = `추가된 사진: ${wImages.length}장`;
+          subDisplayEl.textContent = "가운데 버튼을 누르면 사진이 추가됩니다";
+
+          // Render uploaded images in extra container
+          extraEl.classList.remove('hidden');
+          if (wImages.length > 0) {
+            let imgGridHtml = `<div class="grid grid-cols-4 gap-1.5 mt-2">`;
+            wImages.forEach((img, idx) => {
+              imgGridHtml += `
+                <div class="relative aspect-square rounded-xl overflow-hidden border border-slate-700">
+                  <img src="${img}" class="w-full h-full object-cover">
+                  <button type="button" onclick="removeWizardImage(${idx})" class="absolute top-0.5 right-0.5 w-4 h-4 bg-slate-950/80 rounded-full flex items-center justify-center text-rose-400 border border-slate-800">
+                    <i data-lucide="x" class="w-2.5 h-2.5"></i>
+                  </button>
+                </div>`;
+            });
+            imgGridHtml += `</div>`;
+            extraEl.innerHTML = imgGridHtml;
+          }
+
+          leftText.textContent = "이전 단계";
+          centerText.textContent = "📷 사진 촬영/추가";
+          rightText.textContent = "다음 단계 ▶";
+          break;
+
+        case 12: // STT Voice & Final Submit
+          titleEl.textContent = "최종 단계: 목소리 영농일지 기록";
+          iconEl.innerHTML = `<i data-lucide="mic" class="w-10 h-10"></i>`;
+          instructionEl.textContent = "마이크를 누르거나 음성 기록을 요청하세요";
+          displayEl.textContent = wTaskDetail ? "일지 요약 완료" : "음성 녹음 대기";
+          
+          subDisplayEl.innerHTML = `<span class="text-[10px] text-slate-500 max-w-xs block line-clamp-2 px-4">${wTaskDetail ? wTaskDetail : "눌러서 오늘 한 일 요약을 말씀해 보세요"}</span>`;
+
+          // Add a custom waveform simulator overlay if recording
+          extraEl.classList.remove('hidden');
+          extraEl.innerHTML = `
+            <div id="stt-wave-overlay-wizard" class="bg-slate-950/80 border border-amber-500/30 rounded-2xl p-3 flex items-center justify-center space-x-1.5 hidden mt-2">
+              <div class="w-1 h-5 bg-brand-yellow rounded-full wave-bar"></div>
+              <div class="w-1 h-5 bg-brand-yellow rounded-full wave-bar"></div>
+              <div class="w-1 h-5 bg-brand-yellow rounded-full wave-bar"></div>
+              <div class="w-1 h-5 bg-brand-yellow rounded-full wave-bar"></div>
+              <span class="text-[11px] text-brand-yellow font-bold ml-1">음성을 인식하는 중...</span>
+            </div>`;
+
+          leftText.textContent = "이전 단계";
+          centerText.textContent = "🎙️ 말씀하기 (STT)";
+          rightText.textContent = "💾 일지 최종 전송";
+          
+          // Style Center and Right uniquely to make it stand out
+          centerBtn.className = "py-3.5 bg-amber-500/20 border border-amber-500/30 text-brand-yellow rounded-2xl text-[11px] font-bold hover:bg-amber-500/30 transition active:scale-95 flex flex-col items-center justify-center";
+          rightBtn.className = "py-3.5 bg-gradient-to-tr from-emerald-500 to-teal-600 text-white rounded-2xl text-[11px] font-black hover:opacity-90 transition active:scale-95 flex flex-col items-center justify-center shadow-lg shadow-emerald-500/10";
+          break;
+      }
+
+      // Re-apply standard layout styles for buttons on steps other than final submit
+      if (currentStep !== 12) {
+        centerBtn.className = "py-3.5 bg-gradient-to-tr from-brand-yellow to-amber-500 text-slate-950 rounded-2xl text-[11px] font-black hover:opacity-90 transition active:scale-95 flex flex-col items-center justify-center shadow-lg shadow-amber-500/10";
+        rightBtn.className = "py-3.5 bg-slate-950 border border-slate-800 text-slate-300 rounded-2xl text-[11px] font-bold hover:bg-slate-850 transition active:scale-95 flex flex-col items-center justify-center";
+      }
+
+      lucide.createIcons();
+    }
+
+    // ----------------------------------------------------
+    // Wizard Control Action Router
+    // ----------------------------------------------------
+    function handleWizardLeft() {
+      switch (currentStep) {
+        case 0: // Subtract 1 day from wDate
+          const d = new Date(wDate);
+          d.setDate(d.getDate() - 1);
+          wDate = d.toISOString().split('T')[0];
+          break;
+
+        case 1: // Toggle Business Type
+          wBusinessType = wBusinessType === 'ORGANIC_YUJA' ? 'NURSERY' : 'ORGANIC_YUJA';
+          // Auto update crop list
+          wCropName = '유자';
+          updateVarietiesOptions();
+          wStage = wBusinessType === 'NURSERY' ? NURSERY_STAGE_OPTIONS[0] : GROWTH_STAGE_OPTIONS[2];
+          break;
+
+        case 2: // Prev Crop Name
+          let cIdx = CROP_OPTIONS.indexOf(wCropName);
+          cIdx = cIdx <= 0 ? CROP_OPTIONS.length - 1 : cIdx - 1;
+          wCropName = CROP_OPTIONS[cIdx];
+          updateVarietiesOptions();
+          break;
+
+        case 3: // Prev Crop Variety
+          const varieties = MOCK_CROPS_VARIETY[wCropName] || [];
+          let vIdx = varieties.indexOf(wCropVariety);
+          vIdx = vIdx <= 0 ? varieties.length - 1 : vIdx - 1;
+          wCropVariety = varieties[vIdx];
+          break;
+
+        case 4: // Prev Stage
+          const stages = wBusinessType === 'NURSERY' ? NURSERY_STAGE_OPTIONS : GROWTH_STAGE_OPTIONS;
+          let sIdx = stages.indexOf(wStage);
+          sIdx = sIdx <= 0 ? stages.length - 1 : sIdx - 1;
+          wStage = stages[sIdx];
+          break;
+
+        case 5: // Prev Task
+          let tIdx = TASK_CATEGORIES.findIndex(t => t.id === wTaskCategory);
+          tIdx = tIdx <= 0 ? TASK_CATEGORIES.length - 1 : tIdx - 1;
+          wTaskCategory = TASK_CATEGORIES[tIdx].id;
+          break;
+
+        case 6: // Prev Materials
+          let mIdx = MATERIALS_OPTIONS.indexOf(wMaterials || '자재 없음');
+          mIdx = mIdx <= 0 ? MATERIALS_OPTIONS.length - 1 : mIdx - 1;
+          wMaterials = MATERIALS_OPTIONS[mIdx] === '자재 없음' ? '' : MATERIALS_OPTIONS[mIdx];
+          // Sync default amount if material selected or not
+          wAmount = wMaterials ? AMOUNT_OPTIONS[2] : '자재 없음';
+          break;
+
+        case 7: // Decrease Amount
+          let aIdx = AMOUNT_OPTIONS.indexOf(wAmount);
+          aIdx = aIdx <= 0 ? AMOUNT_OPTIONS.length - 1 : aIdx - 1;
+          wAmount = AMOUNT_OPTIONS[aIdx];
+          break;
+
+        case 8: // Sub labor
+          wLabor = wLabor <= 1 ? 10 : wLabor - 1;
+          break;
+
+        case 9: // Prev Weather
+          let weIdx = WEATHER_OPTIONS.indexOf(wWeather);
+          weIdx = weIdx <= 0 ? WEATHER_OPTIONS.length - 1 : weIdx - 1;
+          wWeather = WEATHER_OPTIONS[weIdx];
+          break;
+
+        case 10: // Prev Pest
+          currentPestNavIndex = currentPestNavIndex <= 0 ? PEST_DISEASE_TAGS.length - 1 : currentPestNavIndex - 1;
+          break;
+
+        case 11: // Image Prev (Navigate back to weather)
+          currentStep = 10;
+          break;
+
+        case 12: // Voice Prev (Navigate back to images)
+          currentStep = 11;
+          break;
+      }
+      updateWizardUI();
+    }
+
+    function handleWizardRight() {
+      switch (currentStep) {
+        case 0: // Add 1 day
+          const d = new Date(wDate);
+          d.setDate(d.getDate() + 1);
+          wDate = d.toISOString().split('T')[0];
+          break;
+
+        case 1: // Toggle Business Type
+          wBusinessType = wBusinessType === 'ORGANIC_YUJA' ? 'NURSERY' : 'ORGANIC_YUJA';
+          wCropName = '유자';
+          updateVarietiesOptions();
+          wStage = wBusinessType === 'NURSERY' ? NURSERY_STAGE_OPTIONS[0] : GROWTH_STAGE_OPTIONS[2];
+          break;
+
+        case 2: // Next Crop Name
+          let cIdx = CROP_OPTIONS.indexOf(wCropName);
+          cIdx = cIdx >= CROP_OPTIONS.length - 1 ? 0 : cIdx + 1;
+          wCropName = CROP_OPTIONS[cIdx];
+          updateVarietiesOptions();
+          break;
+
+        case 3: // Next Crop Variety
+          const varieties = MOCK_CROPS_VARIETY[wCropName] || [];
+          let vIdx = varieties.indexOf(wCropVariety);
+          vIdx = vIdx >= varieties.length - 1 ? 0 : vIdx + 1;
+          wCropVariety = varieties[vIdx];
+          break;
+
+        case 4: // Next Stage
+          const stages = wBusinessType === 'NURSERY' ? NURSERY_STAGE_OPTIONS : GROWTH_STAGE_OPTIONS;
+          let sIdx = stages.indexOf(wStage);
+          sIdx = sIdx >= stages.length - 1 ? 0 : sIdx + 1;
+          wStage = stages[sIdx];
+          break;
+
+        case 5: // Next Task
+          let tIdx = TASK_CATEGORIES.findIndex(t => t.id === wTaskCategory);
+          tIdx = tIdx >= TASK_CATEGORIES.length - 1 ? 0 : tIdx + 1;
+          wTaskCategory = TASK_CATEGORIES[tIdx].id;
+          break;
+
+        case 6: // Next Materials
+          let mIdx = MATERIALS_OPTIONS.indexOf(wMaterials || '자재 없음');
+          mIdx = mIdx >= MATERIALS_OPTIONS.length - 1 ? 0 : mIdx + 1;
+          wMaterials = MATERIALS_OPTIONS[mIdx] === '자재 없음' ? '' : MATERIALS_OPTIONS[mIdx];
+          wAmount = wMaterials ? AMOUNT_OPTIONS[2] : '자재 없음';
+          break;
+
+        case 7: // Increase Amount
+          let aIdx = AMOUNT_OPTIONS.indexOf(wAmount);
+          aIdx = aIdx >= AMOUNT_OPTIONS.length - 1 ? 0 : aIdx + 1;
+          wAmount = AMOUNT_OPTIONS[aIdx];
+          break;
+
+        case 8: // Add labor
+          wLabor = wLabor >= 10 ? 1 : wLabor + 1;
+          break;
+
+        case 9: // Next Weather
+          let weIdx = WEATHER_OPTIONS.indexOf(wWeather);
+          weIdx = weIdx >= WEATHER_OPTIONS.length - 1 ? 0 : weIdx + 1;
+          wWeather = WEATHER_OPTIONS[weIdx];
+          break;
+
+        case 10: // Next Pest (Loop through 6 items, on 6th item, navigate next step)
+          if (currentPestNavIndex >= PEST_DISEASE_TAGS.length - 1) {
+            currentPestNavIndex = 0;
+            currentStep = 11; // Next step (images)
+          } else {
+            currentPestNavIndex++;
+          }
+          break;
+
+        case 11: // Image Skip / Confirm and Go to STT
+          currentStep = 12;
+          break;
+
+        case 12: // Final Submit Button Trigger
+          submitWizardFarmingLog();
+          break;
+      }
+      updateWizardUI();
+    }
+
+    function handleWizardCenter() {
+      // Center button means "Confirm current choice and advance"
+      if (currentStep === 10) {
+        // Toggle current pest tag
+        const pId = PEST_DISEASE_TAGS[currentPestNavIndex].id;
+        const index = wPestTags.indexOf(pId);
+        if (index > -1) {
+          wPestTags.splice(index, 1);
+        } else {
+          wPestTags.push(pId);
+        }
+      } else if (currentStep === 11) {
+        // Trigger File Upload selection
+        document.getElementById('w-files').click();
+        return; // Don't advance immediately so user can pick file
+      } else if (currentStep === 12) {
+        // STT trigger
+        startWizardSTT();
+        return;
+      } else {
+        // Default: Proceed to next step
+        advanceWizardStep();
+      }
+      updateWizardUI();
+    }
+
+    function advanceWizardStep() {
+      if (currentStep === 6 && !wMaterials) {
+        // If material is not selected, skip Step 7 (Amount selection)
+        wAmount = '자재 없음';
+        currentStep = 8;
+      } else {
+        currentStep++;
+      }
+    }
+
+    function updateVarietiesOptions() {
+      const list = MOCK_CROPS_VARIETY[wCropName] || [];
+      wCropVariety = list.length > 0 ? list[0] : '';
+    }
+
+    // Helper functions for Wizard Upload and STT
+    function handleFileSelect(event) {
+      const files = event.target.files;
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (!file.type.match('image.*')) continue;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          wImages.push(e.target.result);
+          updateWizardUI();
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function removeWizardImage(idx) {
+      wImages.splice(idx, 1);
+      updateWizardUI();
+    }
+
+    function startWizardSTT() {
+      const overlay = document.getElementById('stt-wave-overlay-wizard');
+      if (overlay) overlay.classList.remove('hidden');
+
+      const sttPhrases = [
+        "유자나무 가지 유인 작업 진행 중. A구역 일부 나무가 밑으로 쳐져 끈으로 단단히 묶어주었습니다. 올해 탱자 묘목 개화 상태는 양호합니다.",
+        "오전에는 영농조합 묘목장 3년차 묘목의 전정 작업을 실시하고 병해충 예찰도 완료했습니다. 깍지벌레가 보여 방제 살포가 필요할 것 같습니다.",
+        "농협 친환경 자재 유기질 비료 진성골드를 유기농 유자 밭 700평 규모에 700kg 살포했습니다. 맑은 날씨로 작업 수월했습니다.",
+        "예초기를 사용하여 농장 유자나무 묘목 주위 제초 작업을 실시했습니다. 예초기 작동 도중 소음이 있어서 날 마모도를 검사해보았습니다."
+      ];
+      const randomPhrase = sttPhrases[Math.floor(Math.random() * sttPhrases.length)];
+
+      setTimeout(() => {
+        if (overlay) overlay.classList.add('hidden');
+        wTaskDetail = randomPhrase;
+        updateWizardUI();
+        showToast("음성 인식 완료", "목소리가 텍스트로 올바르게 전환되었습니다.");
+      }, 2500);
+    }
+
+    // Final save log
+    function submitWizardFarmingLog() {
+      const newLog = {
+        id: farmingLogs.length > 0 ? Math.max(...farmingLogs.map(l => l.id)) + 1 : 1,
+        date: wDate,
+        business_type: wBusinessType,
+        crop_name: wCropName,
+        crop_variety: wCropVariety,
+        growth_stage: wBusinessType === 'ORGANIC_YUJA' ? wStage : '',
+        nursery_stage: wBusinessType === 'NURSERY' ? wStage : '',
+        task_category: wTaskCategory,
+        task_detail: wTaskDetail || `${wCropName} ${TASK_CATEGORIES.find(t => t.id === wTaskCategory).name} 작업을 무사히 수행함.`,
+        materials_used: wMaterials || null,
+        input_amount: wAmount !== '자재 없음' ? wAmount : null,
+        labor_count: wLabor,
+        weather: wWeather,
+        pest_disease_tags: [...wPestTags],
+        images: [...wImages],
+        created_at: new Date().toISOString()
+      };
+
+      // Add to local state and storage
+      farmingLogs.unshift(newLog);
+      localStorage.setItem('farming_logs', JSON.stringify(farmingLogs));
+
+      // Reset Wizard parameters
+      currentStep = 0;
+      wDate = new Date().toISOString().split('T')[0];
+      wBusinessType = 'ORGANIC_YUJA';
+      wCropName = '유자';
+      wCropVariety = '일반유자';
+      wStage = '과실비대기';
+      wTaskCategory = 'T01';
+      wMaterials = '';
+      wAmount = '자재 없음';
+      wLabor = 1;
+      wWeather = '맑음';
+      wPestTags = [];
+      wImages = [];
+      wTaskDetail = '';
+      currentPestNavIndex = 0;
+
+      showToast("전송 완료", "오늘의 영농일지가 기록되었으며 데이터베이스에 영구 보존되었습니다.");
+      updateDashboardData();
+    }
+
+
+
+    // ----------------------------------------------------
+    // Admin Dashboard Logic & Controls
+    // ----------------------------------------------------
+    function updateDashboardData() {
+      // Refresh farmingLogs from localStorage
+      farmingLogs = JSON.parse(localStorage.getItem('farming_logs')) || [];
+
+      // 1. KPI 1: 친환경 유박 자재량 (T03 시비 - input_amount)
+      let fertilizerSum = 0;
+      let organicPestSum = 0; // T04
+      let totalLabor = 0;
+
+      farmingLogs.forEach(log => {
+        // Labor Sum
+        totalLabor += (log.labor_count || 1);
+
+        // Materials Sum
+        if (log.task_category === 'T03' && log.input_amount) {
+          const match = log.input_amount.match(/(\d+)\s*(kg|g|t|포)?/i);
+          if (match) {
+            let val = parseFloat(match[1]);
+            if (match[2] && match[2].toLowerCase() === 'g') val = val / 1000;
+            fertilizerSum += val;
+          }
+        }
+        if (log.task_category === 'T04' && log.input_amount) {
+          const match = log.input_amount.match(/(\d+)\s*(l|ml|병)?/i);
+          if (match) {
+            let val = parseFloat(match[1]);
+            if (match[2] && match[2].toLowerCase() === 'ml') val = val / 1000;
+            organicPestSum += val;
+          }
+        }
+      });
+
+      document.getElementById('kpi-organic-fertilizer').textContent = `${fertilizerSum.toLocaleString()} kg`;
+      document.getElementById('kpi-pest-materials').textContent = `${organicPestSum.toLocaleString()} L`;
+      document.getElementById('kpi-total-labor').textContent = `${totalLabor} MD`;
+      
+      // Labor Diff (Assume last month was 8 MD for simulation)
+      const lastMonthLabor = 8;
+      const diff = totalLabor - lastMonthLabor;
+      const diffEl = document.getElementById('kpi-labor-diff');
+      if (diff >= 0) {
+        diffEl.textContent = `+${diff} MD 증가`;
+        diffEl.className = "text-emerald-400 font-semibold mr-1";
+      } else {
+        diffEl.textContent = `${diff} MD 감소`;
+        diffEl.className = "text-rose-400 font-semibold mr-1";
+      }
+
+      // 2. Render Table
+      renderLogs();
+
+      // 3. Update Chart.js (Labor statistics)
+      updateLaborChart();
+    }
+
+    function renderLogs() {
+      const filter = document.getElementById('filter-business-type').value;
+      const tbody = document.getElementById('log-table-body');
+      const noData = document.getElementById('no-data-alert');
+      tbody.innerHTML = '';
+
+      const filteredLogs = farmingLogs.filter(log => {
+        if (filter === 'ALL') return true;
+        return log.business_type === filter;
+      });
+
+      if (filteredLogs.length === 0) {
+        noData.classList.remove('hidden');
+        return;
+      }
+      noData.classList.add('hidden');
+
+      filteredLogs.forEach(log => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-900/60 transition-colors border-b border-slate-800/40";
+        
+        const taskInfo = TASK_CATEGORIES.find(t => t.id === log.task_category) || { name: log.task_category };
+        
+        // Render Pest and Machine logs
+        let tagsHtml = '';
+        if (log.pest_disease_tags && log.pest_disease_tags.length > 0) {
+          log.pest_disease_tags.forEach(tId => {
+            const pObj = PEST_DISEASE_TAGS.find(p => p.id === tId);
+            const name = pObj ? pObj.name : tId;
+            tagsHtml += `<span class="inline-block px-2 py-0.5 bg-rose-500/10 text-rose-400 border border-rose-500/20 rounded text-[9px] mr-1">${name}</span>`;
+          });
+        }
+        if (log.machinery_log && log.machinery_log.mower_hours) {
+          tagsHtml += `<span class="inline-block px-2 py-0.5 bg-sky-500/10 text-sky-400 border border-sky-500/20 rounded text-[9px] mr-1">⚙️ 예초기 ${log.machinery_log.mower_hours}h</span>`;
+        }
+        if (!tagsHtml) tagsHtml = '<span class="text-slate-500">-</span>';
+
+        // Images preview in table cell
+        let imgHtml = '';
+        if (log.images && log.images.length > 0) {
+          log.images.forEach(img => {
+            imgHtml += `<img src="${img}" class="w-8 h-8 object-cover rounded border border-slate-700 hover:scale-110 cursor-zoom-in transition" onclick="viewImageFullscreen('${img}')">`;
+          });
+        } else {
+          imgHtml = '<span class="text-slate-500">-</span>';
+        }
+
+        const bTypeLabel = log.business_type === 'ORGANIC_YUJA' 
+          ? `<span class="px-2 py-0.5 bg-amber-500/10 text-brand-yellow rounded-full font-semibold border border-brand-yellow/20">유자</span>`
+          : `<span class="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 rounded-full font-semibold border border-emerald-400/20">묘목</span>`;
+
+        tr.innerHTML = `
+          <td class="px-4 py-3 whitespace-nowrap font-medium text-white">${log.date}</td>
+          <td class="px-4 py-3 whitespace-nowrap">${bTypeLabel}</td>
+          <td class="px-4 py-3 whitespace-nowrap">
+            <div class="font-semibold text-slate-100">${log.crop_name}</div>
+            <div class="text-[10px] text-slate-400">${log.crop_variety || '-'}</div>
+          </td>
+          <td class="px-4 py-3">
+            <div class="flex items-center space-x-1">
+              <span class="px-2 py-0.5 bg-slate-800 text-white rounded font-medium border border-slate-700">${taskInfo.name}</span>
+              <span class="text-[10px] text-slate-400">${log.growth_stage || ''} ${log.nursery_stage ? `(${log.nursery_stage})` : ''}</span>
+            </div>
+            <div class="text-[10px] text-slate-400 mt-1 line-clamp-1 max-w-[200px]" title="${log.task_detail || ''}">${log.task_detail || '-'}</div>
+          </td>
+          <td class="px-4 py-3 whitespace-nowrap">
+            <div class="font-medium text-slate-200">${log.materials_used || '-'}</div>
+            <div class="text-[10px] text-brand-yellow">${log.input_amount || '-'}</div>
+          </td>
+          <td class="px-4 py-3 whitespace-nowrap">
+            <div>${log.labor_count} 명</div>
+            <div class="text-[10px] text-slate-400 flex items-center">
+              <i data-lucide="cloud-sun" class="w-3 h-3 mr-0.5"></i> ${log.weather || '-'}
+            </div>
+          </td>
+          <td class="px-4 py-3 whitespace-nowrap">${tagsHtml}</td>
+          <td class="px-4 py-3 whitespace-nowrap"><div class="flex space-x-1">${imgHtml}</div></td>
+        `;
+        tbody.appendChild(tr);
+      });
+      lucide.createIcons();
+    }
+
+    // ----------------------------------------------------
+    // Chart.js Setup
+    // ----------------------------------------------------
+    function setupCharts() {
+      // 1. Labor Trend Chart (Bar Chart)
+      const ctxLabor = document.getElementById('chart-labor').getContext('2d');
+      laborChart = new Chart(ctxLabor, {
+        type: 'bar',
+        data: {
+          labels: ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'],
+          datasets: [{
+            label: '유기농 유자 (M-M)',
+            data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // dynamic
+            backgroundColor: 'rgba(252, 211, 77, 0.85)',
+            borderColor: '#FCD34D',
+            borderWidth: 1.5,
+            borderRadius: 6,
+          }, {
+            label: '유자 묘목 (M-M)',
+            data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], // dynamic
+            backgroundColor: 'rgba(16, 185, 129, 0.85)',
+            borderColor: '#10B981',
+            borderWidth: 1.5,
+            borderRadius: 6,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: '#94A3B8', font: { size: 10, family: 'Outfit' } }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: '#94A3B8', font: { family: 'Outfit' } }
+            },
+            y: {
+              grid: { color: 'rgba(255, 255, 255, 0.05)' },
+              ticks: { color: '#94A3B8', font: { family: 'Outfit' }, stepSize: 1 }
+            }
+          }
+        }
+      });
+
+      // 2. Realtime Telemetry Sensor Chart (Line Chart)
+      const ctxSensor = document.getElementById('chart-sensor').getContext('2d');
+      sensorChart = new Chart(ctxSensor, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [{
+            label: '온도 (°C)',
+            data: [],
+            borderColor: '#F97316',
+            backgroundColor: 'rgba(249, 115, 22, 0.05)',
+            borderWidth: 2,
+            tension: 0.3,
+            fill: true,
+            pointRadius: 0
+          }, {
+            label: '습도 (%)',
+            data: [],
+            borderColor: '#38BDF8',
+            backgroundColor: 'rgba(56, 189, 248, 0.05)',
+            borderWidth: 2,
+            tension: 0.3,
+            fill: true,
+            pointRadius: 0
+          }, {
+            label: '토양수분 (%)',
+            data: [],
+            borderColor: '#10B981',
+            backgroundColor: 'rgba(16, 185, 129, 0.05)',
+            borderWidth: 2,
+            tension: 0.3,
+            fill: true,
+            pointRadius: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { display: false } },
+            y: {
+              grid: { color: 'rgba(255, 255, 255, 0.05)' },
+              ticks: { color: '#64748B', font: { size: 9, family: 'Outfit' } }
+            }
+          }
+        }
+      });
+    }
+
+    function updateLaborChart() {
+      if (!laborChart) return;
+      
+      const yujaMonthly = Array(12).fill(0);
+      const nurseryMonthly = Array(12).fill(0);
+
+      farmingLogs.forEach(log => {
+        const logDate = new Date(log.date);
+        const month = logDate.getMonth(); // 0-11
+        const year = logDate.getFullYear();
+
+        // 2026년 데이터만 차트에 집계
+        if (year === 2026) {
+          const labor = parseFloat(log.labor_count) || 1;
+          if (log.business_type === 'ORGANIC_YUJA') {
+            yujaMonthly[month] += labor;
+          } else {
+            nurseryMonthly[month] += labor;
+          }
+        }
+      });
+
+      laborChart.data.datasets[0].data = yujaMonthly;
+      laborChart.data.datasets[1].data = nurseryMonthly;
+      laborChart.update();
+    }
+
+    // ----------------------------------------------------
+    // Sensor Telemetry Simulation (Live Graph)
+    // ----------------------------------------------------
+    function startSensorSimulation() {
+      // Base variables
+      let temp = 24.2;
+      let humi = 63.0;
+      let soil = 35.0;
+
+      // Fill initial 10 points
+      for (let i = 0; i < 15; i++) {
+        const timeStr = new Date(Date.now() - (15 - i) * 3000).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+        sensorData.labels.push(timeStr);
+        temp += (Math.random() - 0.5) * 0.4;
+        humi += (Math.random() - 0.5) * 1.0;
+        soil += (Math.random() - 0.5) * 0.2;
+        
+        sensorData.temp.push(temp.toFixed(1));
+        sensorData.humi.push(humi.toFixed(1));
+        sensorData.soil.push(soil.toFixed(1));
+      }
+
+      if (sensorChart) {
+        sensorChart.data.labels = sensorData.labels;
+        sensorChart.data.datasets[0].data = sensorData.temp;
+        sensorChart.data.datasets[1].data = sensorData.humi;
+        sensorChart.data.datasets[2].data = sensorData.soil;
+        sensorChart.update();
+      }
+
+      // Interval update
+      setInterval(() => {
+        const nowStr = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+        
+        // Random walk
+        temp = Math.max(15, Math.min(38, temp + (Math.random() - 0.5) * 0.3));
+        humi = Math.max(20, Math.min(95, humi + (Math.random() - 0.5) * 0.8));
+        soil = Math.max(10, Math.min(80, soil + (Math.random() - 0.5) * 0.2));
+
+        // Update indicators
+        document.getElementById('tele-temp').textContent = `${temp.toFixed(1)} °C`;
+        document.getElementById('tele-humi').textContent = `${humi.toFixed(1)} %`;
+        document.getElementById('tele-soil').textContent = `${soil.toFixed(1)} %`;
+
+        // Shift data array
+        sensorData.labels.push(nowStr);
+        sensorData.temp.push(temp.toFixed(1));
+        sensorData.humi.push(humi.toFixed(1));
+        sensorData.soil.push(soil.toFixed(1));
+
+        if (sensorData.labels.length > 20) {
+          sensorData.labels.shift();
+          sensorData.temp.shift();
+          sensorData.humi.shift();
+          sensorData.soil.shift();
+        }
+
+        if (sensorChart) {
+          sensorChart.update('none'); // Update without full layout animation for smooth flow
+        }
+      }, 2500);
+    }
+
+    // ----------------------------------------------------
+    // CSV Downloader (Excel compatible UTF-8 BOM)
+    // ----------------------------------------------------
+    function downloadCSV() {
+      // 국립농산물품질관리원 친환경 농산물 영농일지 제출 규격에 맞춤
+      const headers = ["작업일자", "사업구분", "품목", "품종", "생육단계/연차", "작업구분", "작업내용", "투입자재명", "투입자재량", "작업인원(명)", "날씨", "발견병해충"];
+      
+      let csvContent = "﻿"; // UTF-8 BOM for Excel Korean support
+      csvContent += headers.join(",") + "\n";
+
+      farmingLogs.forEach(log => {
+        const taskInfo = TASK_CATEGORIES.find(t => t.id === log.task_category) || { name: log.task_category };
+        const row = [
+          log.date,
+          log.business_type === 'ORGANIC_YUJA' ? '유기농 유자' : '유자 묘목',
+          log.crop_name,
+          log.crop_variety || '',
+          log.nursery_stage ? `${log.growth_stage}(${log.nursery_stage})` : log.growth_stage,
+          taskInfo.name,
+          `"${(log.task_detail || '').replace(/"/g, '""')}"`,
+          log.materials_used || '',
+          log.input_amount || '',
+          log.labor_count,
+          log.weather || '',
+          (log.pest_disease_tags || []).join(";")
+        ];
+        csvContent += row.join(",") + "\n";
+      });
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      
+      const todayStr = new Date().toISOString().split('T')[0];
+      link.setAttribute("href", url);
+      link.setAttribute("download", `친환경_영농일지_제출용_${todayStr}.csv`);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      showToast("CSV 다운로드", "농산물품질관리원 제출 규격의 CSV 다운로드가 완료되었습니다.");
+    }
+
+    // ----------------------------------------------------
+    // Toast Alert
+    // ----------------------------------------------------
+    function showToast(title, message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-message').textContent = message;
+      
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 4000);
+    }
+
+    // ----------------------------------------------------
+    // Modals (Mower Blade, Image Viewer)
+    // ----------------------------------------------------
+    function showMowerModal() {
+      const modal = document.getElementById('mower-modal');
+      modal.classList.remove('pointer-events-none', 'opacity-0');
+    }
+    
+    function hideMowerModal() {
+      const modal = document.getElementById('mower-modal');
+      modal.classList.add('pointer-events-none', 'opacity-0');
+    }
+
+    function resetMowerBlade() {
+      // Simulating Mower Blade Reset
+      document.getElementById('kpi-mower-wear').textContent = "0%";
+      document.getElementById('kpi-mower-bar').style.width = "0%";
+      document.getElementById('kpi-mower-alert').classList.add('hidden');
+      
+      const mowerKpiCard = document.getElementById('kpi-mower-wear').closest('.glass-card');
+      mowerKpiCard.classList.remove('hover:border-amber-500/30');
+      
+      hideMowerModal();
+      showToast("정비 초기화", "예초기 회전 날 교체가 완료되어 마모도가 0%로 초기화되었습니다.");
+    }
+
+    function viewImageFullscreen(src) {
+      const modal = document.getElementById('image-modal');
+      const img = document.getElementById('modal-image-preview');
+      img.src = src;
+      modal.classList.remove('pointer-events-none', 'opacity-0');
+    }
+
+    function hideImageModal() {
+      const modal = document.getElementById('image-modal');
+      modal.classList.add('pointer-events-none', 'opacity-0');
+    }
+
+    // 데이터 전체 초기화
+    function resetData() {
+      if (confirm("정말로 모든 영농일지 데이터를 리셋하시겠습니까?\n(기본 3개의 샘플 데이터로 복구됩니다)")) {
+        localStorage.removeItem('farming_logs');
+        farmingLogs = [...INITIAL_LOGS];
+        localStorage.setItem('farming_logs', JSON.stringify(farmingLogs));
+        updateDashboardData();
+        showToast("데이터 리셋 완료", "기본 샘플 데이터셋으로 정상 리셋되었습니다.");
+      }
+    }
+  </script>
+</body>
+</html>
+
+
